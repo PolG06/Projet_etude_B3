@@ -2,12 +2,13 @@
 
 Arborescence de l'infrastructure d'Althea Systems, classée **par site** (Paris, Genève, OVH Site 1, OVH Site 2). Chaque machine a sa fiche : ce qu'elle fait, la technologie choisie, ses ressources et leur justification, et où elle est redondée.
 
-La page a quatre onglets :
+La page a cinq onglets :
 
 - **Inventaire** : les serveurs par site, avec leur fiche.
 - **Schéma** : le schéma d'architecture dessiné dans draw.io.
 - **Postes clients** : les logiciels **ajoutés** par Althea sur les postes d'accès (portables de Paris, clients légers de Genève) et dans les sessions VDI, avec pour chacun à quoi il sert, comment il est installé, configuré et mis à jour. Deux rubriques à part : les **applications web** (tout ce qui s'utilise par le navigateur, pour les utilisateurs et pour les équipes techniques, avec où y accéder), et ce qui est **retiré de Windows** dans le modèle VDI, avec la raison.
 - **Serveurs physiques** : les machines physiques de chaque site (Paris, Genève…) avec leurs ressources, leurs disques, leur réseau, le cluster dont elles font partie et un commentaire sur ce qu'elles font. La fiche liste aussi ce qui tourne dessus, d'après `infra.csv`.
+- **Réseau** : le schéma réseau (pare-feu, switches de cœur, un switch, une borne Wi-Fi et une imprimante par service, Genève, OVH), le **plan d'adressage** de chaque site (VLAN, réseau, passerelle, DHCP, usage, et les machines de chaque VLAN d'après `infra.csv`), et la liste des **équipements réseau**.
 
 Le dépôt contient ces fichiers :
 
@@ -15,13 +16,15 @@ Le dépôt contient ces fichiers :
 |---|---|
 | `index.html` | La page. Vous n'avez pas besoin d'y toucher. |
 | `infra.csv` | **Les machines** : une ligne par serveur, VM, conteneur ou service. |
-| `vlans.csv` | **Les VLAN** de chaque site : numéro, nom, réseau, passerelle, DHCP, usage. |
+| `vlans.csv` | **Les VLAN** de chaque site : numéro, nom, réseau, passerelle, DHCP, usage (plan d'adressage en 10.0.0.0/8). |
 | `infra-shema.drawio.svg` | **Le schéma d'architecture**, modifiable dans draw.io. |
 | `postes.csv` | **Les logiciels des postes clients** : une ligne par agent ou logiciel. |
 | `physiques.csv` | **Les serveurs et équipements physiques** : une ligne par machine. |
+| `reseau.csv` | **Les équipements réseau** : switches, bornes Wi-Fi, imprimantes, pare-feu, avec leurs liaisons et leurs VLAN. |
+| `reseau-shema.drawio.svg` | **Le schéma réseau**, modifiable dans draw.io. |
 | `README.md` | Ce mode d'emploi. |
 
-Chaque onglet a sa propre adresse : `…/#inventaire`, `…/#schema`, `…/#postes`, `…/#physiques`. Pratique pour envoyer directement le schéma à quelqu'un.
+Chaque onglet a sa propre adresse : `…/#inventaire`, `…/#schema`, `…/#postes`, `…/#physiques`, `…/#reseau`. Pratique pour envoyer directement le schéma à quelqu'un.
 
 ## Publier sur GitHub Pages
 
@@ -56,17 +59,45 @@ Ouvrez `infra.csv` dans Excel, LibreOffice Calc, ou directement dans l'éditeur 
 
 Une ligne par VLAN et par site : `site`, `vlan` (numéro), `nom`, `reseau` (ex. `10.10.30.0/24`), `passerelle`, `dhcp`, `usage`. Un clic sur un site affiche la liste de ses VLAN.
 
-> **Les numéros de VLAN et les adresses IP sont vides pour l'instant** : les colonnes `vlan` et `ip` d'infra.csv, et `vlan`, `reseau` et `passerelle` de vlans.csv, sont à remplir quand le plan d'adressage sera décidé. Les réseaux prévus (nom, DHCP, usage) restent listés dans vlans.csv. Les adresses données en exemple dans ce README ne servent qu'à montrer le format.
+**Plan d'adressage (10.0.0.0/8)** : un site = un /16, un VLAN = un /24 dont le troisième octet est le numéro du VLAN, passerelle en `.1` sur le FortiGate du site.
+
+| Site | Plage | Exemples |
+|---|---|---|
+| Paris | `10.10.0.0/16` | VLAN 20 Identité = `10.10.20.0/24` ; VLAN 100 à 106 = utilisateurs de chaque service ; VLAN 110 à 116 = VDI de chaque service |
+| Genève | `10.20.0.0/16` | VLAN 100 = tous les utilisateurs de Genève |
+| OVH Site 1 | `10.30.0.0/16` | VLAN 20 = pilot light toujours allumé ; 30 DMZ ; 40 site web ; 50 plateforme SaaS |
+| OVH Site 2 | `10.40.0.0/16` | Secours du site web et de la plateforme SaaS |
+
+Les **réseaux de bascule** d'OVH Site 1 (« … (bascule) » dans vlans.csv) reprennent les plages de Paris : les machines recréées chez OVH gardent l'adresse du serveur tombé. Ils ne sont créés que si Paris est entièrement hors service. La colonne `vlan` d'infra.csv est remplie ; la colonne `ip` reste à remplir. Les adresses données en exemple dans ce README ne servent qu'à montrer le format.
 
 Les totaux d'un site (sous son nom, et au clic) comptent tous les **serveurs** : VM, clusters Kubernetes, serveurs physiques et hyperviseurs. Les ressources additionnent les VM, les clusters et les serveurs physiques ; celles des hyperviseurs sont affichées à part (« Capacité des hyperviseurs ») car elles sont déjà utilisées par leurs VM. Les conteneurs, groupes et services managés ne sont pas comptés.
 
 **Un cluster Kubernetes se traite comme une VM** : sa ligne porte directement les ressources de tous ses nœuds (vCPU, RAM, stockage additionnés), leurs adresses dans la colonne `ip` (`API : 10.10.31.20 | nœud1: 10.10.31.21 | …`), et le détail par nœud dans `justif_ressources`. Les conteneurs ont pour `parent` l'`id` du cluster. Pas de ligne VM entre le cluster et ses conteneurs.
 
-**Exception : un cluster dont les VM tournent sur des hyperviseurs différents** (K3s commun, K3s site web). Sa ligne `cluster` garde les conteneurs (affichés sous elle dans l'arbre) mais **n'a pas de ressources** ; chaque VM a sa propre ligne, rangée sous son hyperviseur (`parent` = `hyperviseur-infra-1`…). La page ne compte pas un cluster sans ressources, pour éviter un double comptage.
+**Exception : un cluster dont les VM tournent sur des hyperviseurs différents** (ex. K3s commun). Sa ligne `cluster` garde les conteneurs (affichés sous elle dans l'arbre) mais **n'a pas de ressources** ; chaque VM a sa propre ligne, rangée sous son hyperviseur (`parent` = `hyperviseur-infra-1`…). La page ne compte pas un cluster sans ressources, pour éviter un double comptage.
 
 **Rangement par hyperviseur** : chaque VM du cluster Proxmox a pour `parent` son nœud préféré (`hyperviseur-infra-1` à `4`). C'est la répartition en temps normal : la haute disponibilité peut la déplacer après une panne.
 
 **Ajouter un serveur** : ajoutez une ligne. **Ajouter un site** (une future filiale) : écrivez simplement son nom dans la colonne `site`, il apparaît automatiquement.
+
+### Le fichier reseau.csv
+
+Une ligne par équipement réseau (ou par groupe d'équipements identiques). Séparateur point-virgule, UTF-8.
+
+| Colonne | Contenu |
+|---|---|
+| `id` | Identifiant court et unique (ex. `sw-dev`). |
+| `site` | Site : `Paris`, `Genève`… |
+| `zone` | Où il se trouve (salle serveur, service, local technique…). |
+| `nom` | Nom affiché. |
+| `modele` | Référence du matériel. |
+| `categorie` | Pare-feu, switch de cœur, switch d'accès, borne Wi-Fi, imprimante… |
+| `quantite` | Nombre d'équipements. |
+| `liaisons` | À quoi il est relié et à quel débit. |
+| `vlans` | VLAN qu'il transporte ou dans lequel il se trouve. |
+| `commentaire` | Ce qu'il fait. |
+
+Le **schéma réseau** (`reseau-shema.drawio.svg`) s'ouvre et se modifie dans draw.io comme le schéma d'architecture.
 
 ### Le schéma (infra-shema.drawio.svg)
 
@@ -136,7 +167,7 @@ Choisissez **Fichier > Enregistrer sous > CSV UTF-8 (délimité par des virgules
 
 ## Voir la page sur son ordinateur
 
-Si vous ouvrez `index.html` par un double-clic, le navigateur interdit à la page de lire les fichiers toute seule. La page vous propose alors de **choisir les fichiers** (`infra.csv`, `vlans.csv`, `postes.csv`, `physiques.csv`, `infra-shema.drawio.svg`), un par un ou tous ensemble, ou de les glisser sur la page. Elle reconnaît chaque fichier et l'affiche dans le bon onglet. Sur GitHub Pages, tout se charge automatiquement.
+Si vous ouvrez `index.html` par un double-clic, le navigateur interdit à la page de lire les fichiers toute seule. La page vous propose alors de **choisir les fichiers** (`infra.csv`, `vlans.csv`, `postes.csv`, `physiques.csv`, `reseau.csv`, `infra-shema.drawio.svg`, `reseau-shema.drawio.svg`), un par un ou tous ensemble, ou de les glisser sur la page. Elle reconnaît chaque fichier et l'affiche dans le bon onglet. Sur GitHub Pages, tout se charge automatiquement.
 
 Autre solution en local : dans le dossier, lancez `python -m http.server`, puis ouvrez `http://localhost:8000`.
 

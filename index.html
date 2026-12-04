@@ -165,6 +165,22 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
 .schbox .tree-msg{color:#5a6876}
 .schbox .tree-msg strong{color:#16202a}
 
+/* Réseau */
+.rsh{font-family:var(--f-display);font-weight:700;font-size:1.05rem;margin:24px 0 8px}
+.rsh small{font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted);margin-left:6px}
+.rsf{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:10px}
+.rsite{padding:9px 12px;background:var(--sec);border-bottom:1px solid var(--line);font-family:var(--f-display);font-weight:700}
+.rsite span{font-family:var(--f-body);font-weight:400;font-size:.8rem;color:var(--muted);margin-left:8px}
+.rtable{width:100%;border-collapse:collapse;font-size:.82rem;min-width:760px}
+.rtable th,.rtable td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.rtable th{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface)}
+.rtable td.m{font-family:var(--f-mono);white-space:nowrap}
+.rtable td small{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.rtable .mach{display:flex;flex-wrap:wrap;gap:3px 8px}
+.rtable .none{color:var(--muted)}
+.rtable tr.bas td{background:color-mix(in srgb,var(--warn) 6%,transparent)}
+.rnote{margin:0 0 10px;color:var(--muted);font-size:.84rem;max-width:80ch}
+
 /* Postes clients */
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;border-bottom:1px solid var(--line)}
 .flow div{background:var(--raise);border:1px solid var(--line-soft);border-radius:6px;padding:8px 10px;font-size:.82rem;min-width:0}
@@ -232,6 +248,7 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
     <button class="tab" role="tab" type="button" data-tab="schema" aria-selected="false">Schéma</button>
     <button class="tab" role="tab" type="button" data-tab="postes" aria-selected="false">Postes clients</button>
     <button class="tab" role="tab" type="button" data-tab="physiques" aria-selected="false">Serveurs physiques</button>
+    <button class="tab" role="tab" type="button" data-tab="reseau" aria-selected="false">Réseau</button>
   </nav>
   <div class="bar-in statusline"><span id="status" role="status">Chargement de infra.csv…</span><div class="legend" id="legend"></div></div>
 </header>
@@ -288,6 +305,24 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
     </div>
     <div id="phdetail" hidden></div>
   </aside>
+</main>
+
+<main class="view-wide" id="v-reseau" hidden>
+  <div class="schbar">
+    <p id="rs-info">Schéma réseau.</p>
+    <div class="tools">
+      <button class="btn" type="button" data-rzoom="fit">Ajuster</button>
+      <button class="btn" type="button" data-rzoom="1">100 %</button>
+      <a id="rs-dl" class="btn" href="reseau-shema.drawio.svg" download>Télécharger le schéma réseau</a>
+    </div>
+  </div>
+  <div class="schbox" id="rs-box"><div class="tree-msg">Chargement du schéma réseau…</div></div>
+  <h2 class="rsh">Plan d'adressage <small>10.0.0.0/8 · un VLAN = un réseau /24, passerelle .1 sur le FortiGate du site</small></h2>
+  <p class="rnote">Pour chaque VLAN : son réseau, sa passerelle, son usage et les machines qui y sont rattachées (d'après la colonne <code>vlan</code> d'infra.csv). Un clic sur une machine ouvre sa fiche dans l'inventaire. Les lignes surlignées sont les réseaux de bascule, créés chez OVH seulement si Paris tombe.</p>
+  <div class="filters rsf" role="group" aria-label="Filtrer par site" id="rs-filters"></div>
+  <div class="treebox" id="rs-vlans"></div>
+  <h2 class="rsh">Équipements réseau <small>switches, bornes Wi-Fi, imprimantes, pare-feu</small></h2>
+  <div class="treebox" id="rs-eq"></div>
 </main>
 
 <main class="layout" id="v-postes" hidden>
@@ -423,7 +458,7 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
   function ingestVlans(text,name){
     var raw=parseCSV(text);if(!raw.length)return;var h=raw[0].map(norm),idx={};VCOLS.forEach(function(c){idx[c]=h.indexOf(c)});
     vlans={};raw.slice(1).forEach(function(r){var o={};VCOLS.forEach(function(c){o[c]=idx[c]>=0&&r[idx[c]]!=null?String(r[idx[c]]).trim():""});if(o.site&&(o.vlan||o.nom))vlans[o.site+"|"+(o.vlan||o.nom)]=o});
-    vlanSource=name;if(model){render();fillDetail();statusLine()}
+    vlanSource=name;if(model){render();fillDetail();statusLine()}if(tab==="reseau"){renderReseau();reseauStatus()}
   }
   function statusLine(){if(tab!=="inventaire"||!model)return;var w=model.warns.length;setStatus(model.items.length+" éléments sur "+model.order.length+" sites · "+Object.keys(vlans).length+" VLAN · sources : "+source+(vlanSource?", "+vlanSource:"")+(w?" · "+w+" avertissement"+(w>1?"s":""):""))}
   function ingest(text,name){
@@ -435,6 +470,7 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
     var w=model.warns.length;statusLine();
     $("warns").hidden=!w;$("warns-t").textContent=w+" ligne"+(w>1?"s":"")+" à vérifier dans le fichier";
     $("warns-l").innerHTML=model.warns.map(function(t){return "<li>"+esc(t)+"</li>"}).join("");
+    if(tab==="reseau")renderReseau();
   }
   function showMessage(title,html,withPick){
     treeEl.innerHTML='<div class="tree-msg"><strong>'+esc(title)+'</strong><div>'+html+'</div>'+(withPick?'<button class="btn primary" type="button" data-pick>Choisir infra.csv et vlans.csv</button>':"")+'</div>';
@@ -450,10 +486,11 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
   }
   function readFile(f){
     if(!f)return;
-    if(/^image\//.test(f.type)||/\.(png|jpe?g|svg)$/i.test(f.name)){showSchemaImage(URL.createObjectURL(f),f.name);showTab("schema");return}
+    if(/^image\//.test(f.type)||/\.(png|jpe?g|svg)$/i.test(f.name)){if(/reseau/i.test(f.name)){showRsImage(URL.createObjectURL(f),f.name);showTab("reseau")}else{showSchemaImage(URL.createObjectURL(f),f.name);showTab("schema")}return}
     var r=new FileReader();
     r.onload=function(){var t=decode(r.result);
       if(/\.drawio$/i.test(f.name)||/^\s*<(mxfile|mxGraphModel)/.test(t)){showDrawio(t,f.name);showTab("schema")}
+      else if(isReseauFile(t)){ingestReseau(t,f.name);showTab("reseau")}
       else if(isPhysFile(t)){ingestPhys(t,f.name);showTab("physiques")}
       else if(isPostesFile(t)){ingestPostes(t,f.name);showTab("postes")}
       else if(isVlanFile(t)){ingestVlans(t,f.name);showTab("inventaire")}
@@ -607,7 +644,7 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
     else if(e.key==="ArrowLeft"){if(row.getAttribute("aria-expanded")==="true"){e.preventDefault();toggle(key,false)}else{var lv=+row.getAttribute("aria-level");for(var j=i-1;j>=0;j--){if(+rows[j].getAttribute("aria-level")<lv){go(rows[j]);break}}}}
     else if(e.key==="Enter"||e.key===" "){e.preventDefault();select(key,true)}
   });
-  qEl.addEventListener("input",function(){if(tab==="postes")renderPostes();else if(tab==="physiques")renderPhys();else render()});
+  qEl.addEventListener("input",function(){if(tab==="postes")renderPostes();else if(tab==="physiques")renderPhys();else if(tab==="reseau")renderReseau();else render()});
   $("exp").addEventListener("click",function(){if(!model)return;model.order.forEach(function(s){open.add("site:"+s);(function w(l,p){l.forEach(function(o){var k=p+"/"+o.id;if(o.children.length){open.add(k);w(o.children,k)}})})(model.sites[s],"site:"+s)});saveOpen();render()});
   $("col").addEventListener("click",function(){open.clear();saveOpen();render()});
   $("pick").addEventListener("click",function(){$("file").click()});
@@ -617,15 +654,16 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
   document.addEventListener("drop",function(e){e.preventDefault();document.body.classList.remove("drag");if(e.dataTransfer)readFiles(e.dataTransfer.files)});
 
   /* ---------- Onglets ---------- */
-  var TABS=["inventaire","schema","postes","physiques"], tab="inventaire";
+  var TABS=["inventaire","schema","postes","physiques","reseau"], tab="inventaire";
   var SUBS={
     inventaire:'Serveurs classés par site. Données : <code>infra.csv</code> et <code>vlans.csv</code>.',
     schema:'Schéma d\'architecture. Données : <code>infra-shema.drawio.svg</code> (modifiable dans draw.io).',
     physiques:'Serveurs et équipements physiques par site : ressources, cluster, rôle. Données : <code>physiques.csv</code>.',
+    reseau:'Équipements réseau, liaisons et découpage en VLAN. Données : <code>vlans.csv</code>, <code>reseau.csv</code>, <code>infra.csv</code> et <code>reseau-shema.drawio.svg</code>.',
     postes:'Logiciels ajoutés sur les postes d\'accès (portables de Paris, clients légers de Genève) et dans les sessions VDI, les applications web, et ce qui est retiré de Windows. Données : <code>postes.csv</code>.'
   };
-  var PH={inventaire:"Rechercher un serveur, un rôle…",schema:"",postes:"Rechercher un logiciel, un rôle…",physiques:"Rechercher un serveur physique…"};
-  var lastStatus={inventaire:"",schema:"",postes:"",physiques:""};
+  var PH={inventaire:"Rechercher un serveur, un rôle…",schema:"",postes:"Rechercher un logiciel, un rôle…",physiques:"Rechercher un serveur physique…",reseau:"Rechercher un VLAN, une adresse, un équipement…"};
+  var lastStatus={inventaire:"",schema:"",postes:"",physiques:"",reseau:""};
   function showTab(t,noHash){
     if(TABS.indexOf(t)<0)t="inventaire";
     tab=t;
@@ -640,9 +678,10 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
     if(t==="inventaire"&&model)statusLine();
     if(t==="postes")postesStatus();
     if(t==="physiques")physStatus();
+    if(t==="reseau"){if(!rsLoaded)loadRsImage();reseauStatus()}
     if(t==="schema"&&lastStatus.schema)setStatus(lastStatus.schema.t,lastStatus.schema.err);
     if(!noHash){try{history.replaceState(null,"","#"+t)}catch(e){location.hash=t}}
-    if(t==="postes")renderPostes();else if(t==="physiques")renderPhys();else if(t==="inventaire")render();
+    if(t==="postes")renderPostes();else if(t==="physiques")renderPhys();else if(t==="reseau")renderReseau();else if(t==="inventaire")render();
     barH();
   }
   Array.from(document.querySelectorAll(".tab")).forEach(function(b){b.addEventListener("click",function(){showTab(b.getAttribute("data-tab"))})});
@@ -881,6 +920,73 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
     fetch("physiques.csv",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){ingestPhys(decode(b),"physiques.csv")}).catch(function(){buildPhysFilters();renderPhys();physStatus()});
   }
 
+  /* ---------- Réseau (vlans.csv + reseau.csv + infra.csv + reseau-shema.drawio.svg) ---------- */
+  var RCOLS=["id","site","zone","nom","modele","categorie","quantite","liaisons","vlans","commentaire"];
+  var reseau=null, rsSource="", rsf="tous", rsLoaded=false, rzoom="fit";
+  var RS_IMAGE="reseau-shema.drawio.svg";
+  function isReseauFile(text){var h=(parseCSV(text.slice(0,2000))[0]||[]).map(norm);return h.indexOf("liaisons")>=0}
+  function ingestReseau(text,name){
+    var raw=parseCSV(text);if(!raw.length)return;
+    var h=raw[0].map(norm),idx={};RCOLS.forEach(function(c){idx[c]=h.indexOf(c)});
+    var list=[];raw.slice(1).forEach(function(r,i){var o={line:i+2};RCOLS.forEach(function(c){o[c]=idx[c]>=0&&r[idx[c]]!=null?String(r[idx[c]]).trim():""});if(o.nom){if(!o.site)o.site="Sans site";list.push(o)}});
+    reseau=list;rsSource=name;if(tab==="reseau"){renderReseau();reseauStatus()}
+  }
+  function vlanRows(){return Object.keys(vlans).map(function(k){return vlans[k]})}
+  function rsSites(){var s=[];vlanRows().forEach(function(v){if(s.indexOf(v.site)<0)s.push(v.site)});(reseau||[]).forEach(function(o){if(s.indexOf(o.site)<0)s.push(o.site)});
+    return s.sort(function(a,b){var ia=SITE_ORDER.indexOf(a),ib=SITE_ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)})}
+  function reseauStatus(){
+    if(tab!=="reseau")return;
+    var n=vlanRows().length;
+    if(!n&&!reseau){setStatus("vlans.csv et reseau.csv n'ont pas pu être lus automatiquement.",true);return}
+    setStatus(n+" VLAN sur "+rsSites().length+" sites · "+(reseau?reseau.length:0)+" équipements réseau · sources : "+[vlanSource,rsSource].filter(Boolean).join(", "));
+  }
+  function machinesIn(site,vid){
+    if(!model)return [];
+    return model.items.filter(function(o){return siteOf(o)===site&&vlanList(o).indexOf(vid)>=0});
+  }
+  function renderReseau(){
+    var sites=rsSites(), q=norm(qEl.value);
+    $("rs-filters").innerHTML='<button class="fbtn" type="button" data-rf="tous" aria-pressed="'+(rsf==="tous")+'">Tous les sites</button>'+sites.map(function(x){return '<button class="fbtn" type="button" data-rf="'+esc(x)+'" aria-pressed="'+(rsf===x)+'">'+esc(x)+'</button>'}).join("");
+    var show=sites.filter(function(s){return rsf==="tous"||s===rsf});
+    var vout=[], eout=[];
+    show.forEach(function(site){
+      var l=vlanRows().filter(function(v){return v.site===site}).map(function(v){return {v:v,m:machinesIn(site,v.vlan)}})
+        .filter(function(x){return !q||norm([x.v.vlan,x.v.nom,x.v.reseau,x.v.passerelle,x.v.usage].concat(x.m.map(function(o){return o.nom})).join(" ")).indexOf(q)>=0});
+      if(l.length)vout.push('<div class="rsite">'+esc(site)+'<span>'+l.length+' VLAN</span></div><div class="vwrap"><table class="rtable"><thead><tr><th>VLAN</th><th>Nom et usage</th><th>Réseau</th><th>Passerelle</th><th>DHCP</th><th>Machines (infra.csv)</th></tr></thead><tbody>'+
+        l.map(function(x){var v=x.v,bas=/bascule/i.test(v.nom);return '<tr'+(bas?' class="bas"':"")+'><td class="m">'+hl(v.vlan,q)+'</td><td><b>'+hl(v.nom,q)+'</b>'+(v.usage?'<small>'+hl(v.usage,q)+'</small>':"")+'</td><td class="m">'+hl(v.reseau,q)+'</td><td class="m">'+(v.passerelle?hl(v.passerelle,q):'<span class="none">non routé</span>')+'</td><td>'+esc(v.dhcp)+'</td><td><div class="mach">'+
+          (x.m.length?x.m.map(function(o){return '<button type="button" class="link" data-inv="'+esc(o.id)+'">'+hl(o.nom,q)+'</button>'}).join(""):'<span class="none">'+(/utilisateurs|vdi|wi-fi|t[ée]l[ée]phonie/i.test(v.nom)?"postes et appareils (adresses en DHCP)":"·")+'</span>')+'</div></td></tr>'}).join("")+'</tbody></table></div>');
+      var eq=(reseau||[]).filter(function(o){return o.site===site&&(!q||norm(RCOLS.map(function(c){return o[c]}).join(" ")).indexOf(q)>=0)});
+      if(eq.length)eout.push('<div class="rsite">'+esc(site)+'<span>'+eq.length+' ligne'+(eq.length>1?"s":"")+'</span></div><div class="vwrap"><table class="rtable"><thead><tr><th>Équipement</th><th>Catégorie</th><th>Qté</th><th>Liaisons</th><th>VLAN</th></tr></thead><tbody>'+
+        eq.map(function(o){return '<tr><td><b>'+hl(o.nom,q)+'</b><small>'+hl(o.modele,q)+(o.zone?' · '+hl(o.zone,q):"")+'</small>'+(o.commentaire?'<small>'+hl(o.commentaire,q)+'</small>':"")+'</td><td>'+hl(o.categorie,q)+'</td><td>'+esc(o.quantite)+'</td><td>'+hl(o.liaisons,q)+'</td><td>'+hl(o.vlans,q)+'</td></tr>'}).join("")+'</tbody></table></div>');
+    });
+    $("rs-vlans").innerHTML=vout.join("")||'<div class="tree-msg"><strong>Aucun VLAN à afficher</strong><div>'+(vlanRows().length?"Aucun VLAN ne correspond à la recherche.":"La page n'a pas pu lire <code>vlans.csv</code>. Sur GitHub Pages, il se charge seul ; en local, choisissez-le ou glissez-le sur la page.")+'</div></div>';
+    $("rs-eq").innerHTML=eout.join("")||'<div class="tree-msg"><strong>Aucun équipement à afficher</strong><div>'+(reseau?"Aucun équipement ne correspond à la recherche.":"La page n'a pas pu lire <code>reseau.csv</code>. Sur GitHub Pages, il se charge seul ; en local, choisissez-le ou glissez-le sur la page.")+'</div></div>';
+  }
+  $("rs-filters").addEventListener("click",function(e){var b=e.target.closest("[data-rf]");if(!b)return;rsf=b.getAttribute("data-rf");renderReseau()});
+  $("v-reseau").addEventListener("click",function(e){
+    if(e.target.closest("[data-pick]")){$("file").click();return}
+    var g=e.target.closest("[data-inv]");if(g&&model&&model.keyOf[g.getAttribute("data-inv")]){qEl.value="";showTab("inventaire");select(model.keyOf[g.getAttribute("data-inv")],false)}
+  });
+  function rsApplyZoom(){var img=$("rs-box").querySelector("img");if(!img)return;if(rzoom==="fit"){img.style.width="";img.style.maxWidth="100%"}else{img.style.maxWidth="none";img.style.width=img.naturalWidth+"px"}}
+  Array.from(document.querySelectorAll("[data-rzoom]")).forEach(function(b){b.addEventListener("click",function(){rzoom=b.getAttribute("data-rzoom")==="fit"?"fit":1;rsApplyZoom()})});
+  function showRsImage(src,name,href){
+    rsLoaded=true;
+    $("rs-info").innerHTML="Schéma réseau, lu depuis <code>"+esc(name)+"</code>. Pour le modifier : ouvrez ce fichier dans draw.io, puis enregistrez-le sous le même nom.";
+    var dl=$("rs-dl");dl.setAttribute("href",href||src);dl.setAttribute("download",name);
+    $("rs-box").innerHTML='<img alt="Schéma réseau d\'Althea : pare-feu, switches, bornes Wi-Fi, imprimantes et VLAN" src="'+esc(src)+'">';
+    $("rs-box").querySelector("img").onload=rsApplyZoom;
+  }
+  function loadRsImage(){
+    rsLoaded=true;var probe=new Image();
+    probe.onload=function(){showRsImage(RS_IMAGE+"?v="+Date.now(),RS_IMAGE,RS_IMAGE)};
+    probe.onerror=function(){rsLoaded=false;$("rs-box").innerHTML='<div class="tree-msg"><strong>Schéma réseau introuvable</strong><div>Déposez <code>reseau-shema.drawio.svg</code> à côté de la page, ou choisissez-le.</div><button class="btn primary" type="button" data-pick>Choisir le schéma réseau</button></div>'};
+    probe.src=RS_IMAGE+"?v="+Date.now();
+  }
+  $("rs-box").addEventListener("click",function(e){if(e.target.closest("[data-pick]"))$("file").click()});
+  function loadReseau(){
+    fetch("reseau.csv",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){ingestReseau(decode(b),"reseau.csv")}).catch(function(){if(tab==="reseau"){renderReseau();reseauStatus()}});
+  }
+
   function loadPostes(){
     fetch("postes.csv",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){ingestPostes(decode(b),"postes.csv")}).catch(function(){renderPostes();postesStatus()});
   }
@@ -890,6 +996,7 @@ body.drag .treebox{outline:2px dashed var(--accent);outline-offset:4px}
   loadDefault();
   loadPostes();
   loadPhys();
+  loadReseau();
   showTab(location.hash.slice(1)||"inventaire",true);
 })();
 </script>

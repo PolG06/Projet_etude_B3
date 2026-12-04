@@ -1,39 +1,53 @@
 ﻿site;vlan;nom;reseau;passerelle;dhcp;usage
-Paris;;Administration;;;non;Interfaces d'administration : Proxmox, iDRAC/iLO, switches, FortiManager, Devolutions
-Paris;;Identité;;;non;Contrôleur de domaine, NPS, AD CS
-Paris;;Serveurs;;;non;Serveurs d'infrastructure et de services
-Paris;;Kubernetes;;;non;Nœuds des clusters K3s
-Paris;;Bases de données;;;non;Serveurs de bases mutualisés
-Paris;;Comptabilité;;;non;Réseau dédié de l'application comptable (cahier des charges)
-Paris;;Trésorerie;;;non;Réseau dédié de l'application de trésorerie (cahier des charges)
-Paris;;SOC;;;non;Cluster Wazuh
-Paris;;DMZ;;;non;Services publiés sur Internet : WAF, DNS public, site web
-Paris;;Sauvegarde;;;non;Flux de sauvegarde vers les PBS
-Paris;;Stockage Ceph;;;non;Réplication Ceph entre nœuds d'infrastructure
-Paris;;Cluster Proxmox;;;non;Communication du cluster (corosync)
-Paris;;Postes VDI;;;oui (FortiGate);Postes virtuels Windows 11
-Paris;;Utilisateurs filaires;;;oui (FortiGate);Postes physiques et portables en filaire
-Paris;;Wi-Fi Corp;;;oui (FortiGate);802.1X, certificat + domaine
-Paris;;Wi-Fi BYOD;;;oui (FortiGate);Appareils personnels, liste blanche MAC
-Paris;;Wi-Fi Invités;;;oui (FortiGate);Portail captif, Internet seulement
-Paris;;Wi-Fi VoIP;;;oui (FortiGate);iPhones, PPSK
-Paris;;Imprimantes;;;réservations;Imprimantes et scanners, sans Internet
-Paris;;DEV;;;non;Environnement de développement
-Paris;;TEST;;;non;Environnement de test
-Paris;;PRE-PROD;;;non;Pré-production, données fictives
-Paris;;Outils dev;;;non;Runners, SonarQube, S3 de test, tests de charge
-Paris;;Admin serveur dev;;;non;Interface du serveur Proxmox des développeurs
-Genève;;Administration;;;non;FortiGate, switches, bornes, iDRAC
-Genève;;Serveurs;;;non;RODC
-Genève;;Clients légers;;;oui (FortiGate);Clients légers vers la VDI de Paris
-Genève;;Wi-Fi Corp;;;oui (FortiGate);802.1X
-Genève;;Wi-Fi BYOD;;;oui (FortiGate);Liste blanche MAC
-Genève;;Wi-Fi Invités;;;oui (FortiGate);Portail captif
-Genève;;Wi-Fi VoIP;;;oui (FortiGate);iPhones, PPSK
-Genève;;Imprimantes;;;réservations;Imprimantes et scanners
-OVH Site 1;;Infrastructure;;;non (statique / OpenStack);Pilot light : SDC, bastion, répliques
-OVH Site 1;;DMZ;;;non;WAF, DNS secondaire, site web
-OVH Site 1;;Plateforme SaaS;;;OpenStack;Production de la plateforme SaaS
-OVH Site 1;;Reprise;;;OpenStack;Applications recréées lors d'une bascule
-OVH Site 2;;Infrastructure;;;non;Pare-feu, administration
-OVH Site 2;;Plateforme SaaS;;;OpenStack;Secours de la plateforme SaaS
+Paris;10;Administration;10.10.10.0/24;10.10.10.1;non;Interfaces de gestion : hyperviseurs Proxmox, XClarity, PBS, FortiSwitch, FortiAP, FortiManager, Devolutions. Accessible seulement aux administrateurs.
+Paris;11;Cluster Proxmox (corosync);10.10.11.0/24;;non;Communication du cluster Proxmox, liens 1 GbE dédiés. Non routé.
+Paris;12;Stockage Ceph;10.10.12.0/24;;non;Réplication Ceph entre les 4 hyperviseurs d'infrastructure, 25 GbE. Non routé.
+Paris;13;Sauvegarde;10.10.13.0/24;10.10.13.1;non;Flux de sauvegarde vers les PBS 1 et 2, copie vers l'Object Storage d'OVH.
+Paris;20;Identité;10.10.20.0/24;10.10.20.1;non;Contrôleur de domaine, NPS, AD CS émettrice.
+Paris;21;Serveurs;10.10.21.0/24;10.10.21.1;non;Serveurs de services internes : fichiers, messagerie, GED, WAPT, GLPI, MDM, OpenUDS, téléphonie, impression, GitLab…
+Paris;22;Kubernetes;10.10.22.0/24;10.10.22.1;non;Nœuds des clusters K3s internes (services communs, outils).
+Paris;23;Bases de données;10.10.23.0/24;10.10.23.1;non;Serveurs de bases mutualisés PostgreSQL et MariaDB.
+Paris;24;SOC;10.10.24.0/24;10.10.24.1;non;Cluster Wazuh (managers, indexers, tableau de bord).
+Paris;25;Comptabilité;10.10.25.0/24;10.10.25.1;non;Réseau dédié de l'application comptable (cahier des charges), accès filtré.
+Paris;26;Trésorerie;10.10.26.0/24;10.10.26.1;non;Réseau dédié de l'application de trésorerie (cahier des charges), accès filtré.
+Paris;30;DMZ (WAF);10.10.30.0/24;10.10.30.1;non;Seule zone joignable depuis Internet : WAF BunkerWeb et DNS public. Ne peut jamais ouvrir de connexion vers le réseau interne.
+Paris;40;DEV;10.10.40.0/24;10.10.40.1;non;Environnement de développement (données fictives).
+Paris;41;TEST;10.10.41.0/24;10.10.41.1;non;Environnement de test.
+Paris;42;PRE-PROD;10.10.42.0/24;10.10.42.1;non;Pré-production (données fictives).
+Paris;43;Outils dev;10.10.43.0/24;10.10.43.1;non;Runners GitLab de développement, SonarQube, injecteurs de charge, VM à la demande.
+Paris;44;Admin serveur dev;10.10.44.0/24;10.10.44.1;non;Interface de gestion du serveur Proxmox des développeurs.
+Paris;100;Utilisateurs – Développement;10.10.100.0/24;10.10.100.1;oui (FortiGate);Équipements du service Développement : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;101;Utilisateurs – Exploitation & DevOps;10.10.101.0/24;10.10.101.1;oui (FortiGate);Équipements du service Exploitation & DevOps : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;102;Utilisateurs – Support Utilisateurs;10.10.102.0/24;10.10.102.1;oui (FortiGate);Équipements du service Support Utilisateurs : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;103;Utilisateurs – Infrastructure & Sécurité;10.10.103.0/24;10.10.103.1;oui (FortiGate);Équipements du service Infrastructure & Sécurité : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;104;Utilisateurs – Commercial;10.10.104.0/24;10.10.104.1;oui (FortiGate);Équipements du service Commercial : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;105;Utilisateurs – Marketing & Communication;10.10.105.0/24;10.10.105.1;oui (FortiGate);Équipements du service Marketing & Communication : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;106;Utilisateurs – Services support (RH, Finance, Administration);10.10.106.0/24;10.10.106.1;oui (FortiGate);Équipements du service Services support (RH, Finance, Administration) : postes filaires, Wi-Fi Corp (le NPS place l'utilisateur dans ce VLAN selon son groupe AD), imprimante du service (réservation DHCP, sans Internet).
+Paris;110;VDI – Développement;10.10.110.0/24;10.10.110.1;oui (FortiGate);Sessions VDI des utilisateurs du service Développement (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;111;VDI – Exploitation & DevOps;10.10.111.0/24;10.10.111.1;oui (FortiGate);Sessions VDI des utilisateurs du service Exploitation & DevOps (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;112;VDI – Support Utilisateurs;10.10.112.0/24;10.10.112.1;oui (FortiGate);Sessions VDI des utilisateurs du service Support Utilisateurs (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;113;VDI – Infrastructure & Sécurité;10.10.113.0/24;10.10.113.1;oui (FortiGate);Sessions VDI des utilisateurs du service Infrastructure & Sécurité (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;114;VDI – Commercial;10.10.114.0/24;10.10.114.1;oui (FortiGate);Sessions VDI des utilisateurs du service Commercial (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;115;VDI – Marketing & Communication;10.10.115.0/24;10.10.115.1;oui (FortiGate);Sessions VDI des utilisateurs du service Marketing & Communication (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;116;VDI – Services support (RH, Finance, Administration);10.10.116.0/24;10.10.116.1;oui (FortiGate);Sessions VDI des utilisateurs du service Services support (RH, Finance, Administration) (pool OpenUDS du service), y compris ceux de Genève et en télétravail.
+Paris;150;Wi-Fi BYOD;10.10.150.0/24;10.10.150.1;oui (FortiGate);Appareils personnels, liste blanche d'adresses MAC, Internet seulement.
+Paris;151;Wi-Fi Invités;10.10.151.0/24;10.10.151.1;oui (FortiGate);Portail captif, Internet seulement, isolé du réseau interne.
+Paris;152;Téléphonie;10.10.152.0/24;10.10.152.1;oui (FortiGate);"iPhones en Wi-Fi VoIP (PPSK) et téléphones IP filaires ; priorité voix (QoS) ; accès à FreePBX."
+Genève;10;Administration;10.20.10.0/24;10.20.10.1;non;Gestion : FortiGate 70G, FortiSwitch, FortiAP, XClarity du RODC.
+Genève;20;Serveurs;10.20.20.0/24;10.20.20.1;non;RODC (DNS local, FSSO).
+Genève;100;Utilisateurs Genève;10.20.100.0/24;10.20.100.1;oui (FortiGate);Tous les équipements des utilisateurs de Genève : clients légers, Wi-Fi Corp, imprimante (réservation DHCP). Leurs sessions VDI sont à Paris, dans le VLAN VDI de leur service.
+Genève;150;Wi-Fi BYOD;10.20.150.0/24;10.20.150.1;oui (FortiGate);Appareils personnels, liste blanche MAC.
+Genève;151;Wi-Fi Invités;10.20.151.0/24;10.20.151.1;oui (FortiGate);Portail captif, Internet seulement.
+Genève;152;Téléphonie;10.20.152.0/24;10.20.152.1;oui (FortiGate);iPhones en Wi-Fi VoIP et téléphones IP filaires.
+OVH Site 1;20;Pilot light (toujours allumé);10.30.20.0/24;10.30.20.1;non;Serveurs qui tournent en permanence dans le cloud : SDC, bastion, répliques (fichiers, messagerie, GED, bases, MongoDB), NPS 2, AD CS 2, FreePBX, Wazuh, Devolutions. Ils gardent leurs propres adresses : on les joint par leur nom DNS.
+OVH Site 1;30;DMZ OVH (WAF);10.30.30.0/24;10.30.30.1;non;WAF BunkerWeb d'OVH et DNS public secondaire.
+OVH Site 1;40;Site web;10.30.40.0/24;10.30.40.1;OpenStack;Nœuds du Kubernetes managé du site corporate (principal), derrière le Load Balancer managé.
+OVH Site 1;50;Plateforme SaaS;10.30.50.0/24;10.30.50.1;OpenStack;Production de la plateforme SaaS (Kubernetes managé HDS, bases managées).
+OVH Site 1;10;Administration (bascule);10.10.10.0/24;10.10.10.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (FortiManager) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
+OVH Site 1;21;Serveurs (bascule);10.10.21.0/24;10.10.21.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (GitLab, GLPI, WAPT, MDM, EMS, serveur d'impression) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
+OVH Site 1;22;Kubernetes (bascule);10.10.22.0/24;10.10.22.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (Kubernetes managé de secours pour Keycloak, Rocket.Chat et Jitsi, K3s outils) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
+OVH Site 1;25;Comptabilité (bascule);10.10.25.0/24;10.10.25.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (application comptable) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
+OVH Site 1;26;Trésorerie (bascule);10.10.26.0/24;10.10.26.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (application de trésorerie) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
+OVH Site 2;20;Infrastructure;10.40.20.0/24;10.40.20.1;non;FortiGate-VM et administration de la région 2.
+OVH Site 2;40;Site web (secours);10.40.40.0/24;10.40.40.1;OpenStack;Nœuds du Kubernetes managé du site corporate de secours.
+OVH Site 2;50;Plateforme SaaS (secours);10.40.50.0/24;10.40.50.1;OpenStack;Secours de la plateforme SaaS (répliques des bases et de l'Object Storage).
