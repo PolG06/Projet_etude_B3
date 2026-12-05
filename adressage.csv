@@ -1,0 +1,307 @@
+﻿site;vlan;adresse;masque;type;categorie;equipement;inventaire;nombre;capacite;usage
+Paris;2;10.10.2.0/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Lien OVHcloud Connect A;;2;2;Réseau /30 du lien A (BGP) : .1 = pare-feu de Paris, .2 = routeur OVHcloud Connect.
+Paris;2;10.10.2.4/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Lien OVHcloud Connect B;;2;2;Réseau /30 du lien B (BGP) : .5 = pare-feu de Paris, .6 = routeur OVHcloud Connect.
+Paris;3;10.10.3.0/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Lien dédié Paris ↔ Genève;;2;2;.1 = pare-feu de Paris, .2 = pare-feu de Genève. Le SD-WAN y fait passer VDI et téléphonie de Genève.
+Paris;10;10.10.10.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;FortiGate 600F (repris par le Stormshield en bascule);fortigate-paris-1;1;1;Passerelle du VLAN d'administration.
+Paris;10;10.10.10.2;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;FortiGate 600F – port de gestion dédié;fortigate-paris-1;1;1;Interface web/SSH du FortiGate, utilisée par FortiManager. Port physique séparé, toujours joignable.
+Paris;10;10.10.10.3;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Stormshield SN6100 – port de gestion dédié;stormshield-paris;1;1;Reste allumé même quand les autres interfaces du Stormshield sont éteintes : SMC et AWX lui envoient la configuration.
+Paris;10;10.10.10.4 – 10.10.10.9;255.255.255.0 (/24);Plage réservée;Réseau et sécurité;Réserve;;0;6;Futurs équipements de sécurité.
+Paris;10;10.10.10.11;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox infra1 (interface web et SSH);hyperviseur-infra-1;1;1;Administration de l'hyperviseur infra1. Son numéro .11 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.12;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox infra2 (interface web et SSH);hyperviseur-infra-2;1;1;Administration de l'hyperviseur infra2. Son numéro .12 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.13;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox infra3 (interface web et SSH);hyperviseur-infra-3;1;1;Administration de l'hyperviseur infra3. Son numéro .13 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.14;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox infra4 (interface web et SSH);hyperviseur-infra-4;1;1;Administration de l'hyperviseur infra4. Son numéro .14 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.15;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox vdi1 (interface web et SSH);hyperviseur-vdi-1;1;1;Administration de l'hyperviseur vdi1. Son numéro .15 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.16;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox vdi2 (interface web et SSH);hyperviseur-vdi-2;1;1;Administration de l'hyperviseur vdi2. Son numéro .16 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.17;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox vdi3 (interface web et SSH);hyperviseur-vdi-3;1;1;Administration de l'hyperviseur vdi3. Son numéro .17 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.18;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox vdi4 (interface web et SSH);hyperviseur-vdi-4;1;1;Administration de l'hyperviseur vdi4. Son numéro .18 est le même dans les VLAN 11, 12 et 13.
+Paris;10;10.10.10.19;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox Backup Server 1 (interface web);pbs-1;1;1;Administration du serveur de sauvegarde (même numéro dans le VLAN 13).
+Paris;10;10.10.10.20;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox Backup Server 2 (interface web);pbs-2;1;1;Administration du serveur de sauvegarde (même numéro dans le VLAN 13).
+Paris;10;10.10.10.31;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller infra1;hyperviseur-infra-1;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.32;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller infra2;hyperviseur-infra-2;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.33;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller infra3;hyperviseur-infra-3;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.34;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller infra4;hyperviseur-infra-4;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.35;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller vdi1;hyperviseur-vdi-1;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.36;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller vdi2;hyperviseur-vdi-2;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.37;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller vdi3;hyperviseur-vdi-3;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.38;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller vdi4;hyperviseur-vdi-4;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.39;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller pbs1;pbs-1;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.40;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller pbs2;pbs-2;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.41;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller serveur dev;serveur-dev;1;1;Console à distance du serveur physique (allumer, éteindre, écran, alertes matérielles), même s'il est planté.
+Paris;10;10.10.10.51;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch de cœur 1;;1;1;"Gestion du switch (FortiSwitch piloté par le FortiGate ; Juniper administré en SSH depuis le bastion/Devolutions)."
+Paris;10;10.10.10.52;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch de cœur 2;;1;1;"Gestion du switch (FortiSwitch piloté par le FortiGate ; Juniper administré en SSH depuis le bastion/Devolutions)."
+Paris;10;10.10.10.53;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'administration 1;;1;1;"Gestion du switch (FortiSwitch piloté par le FortiGate ; Juniper administré en SSH depuis le bastion/Devolutions)."
+Paris;10;10.10.10.54;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'administration 2;;1;1;"Gestion du switch (FortiSwitch piloté par le FortiGate ; Juniper administré en SSH depuis le bastion/Devolutions)."
+Paris;10;10.10.10.55;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch côté opérateurs 1;;1;1;"Gestion du switch (FortiSwitch piloté par le FortiGate ; Juniper administré en SSH depuis le bastion/Devolutions)."
+Paris;10;10.10.10.56;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch côté opérateurs 2;;1;1;"Gestion du switch (FortiSwitch piloté par le FortiGate ; Juniper administré en SSH depuis le bastion/Devolutions)."
+Paris;10;10.10.10.61;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Développement;;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.62;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Exploitation & DevOps;;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.63;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Support Utilisateurs;;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.64;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Infrastructure & Sécurité;;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.65;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Commercial;;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.66;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Marketing & Communication;;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.67;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès – Services support (RH, Finance, Administration);;1;1;Gestion du FortiSwitch du service (FortiLink).
+Paris;10;10.10.10.68;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès supplémentaire 1;;1;1;Second switch d'un service de plus de 40 personnes.
+Paris;10;10.10.10.69;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch d'accès supplémentaire 2;;1;1;Second switch d'un service de plus de 40 personnes.
+Paris;10;10.10.10.71;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Développement;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.72;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Développement;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.73;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Exploitation & DevOps;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.74;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Exploitation & DevOps;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.75;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Support Utilisateurs;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.76;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Support Utilisateurs;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.77;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Infrastructure & Sécurité;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.78;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Infrastructure & Sécurité;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.79;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Commercial;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.80;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Commercial;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.81;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Marketing & Communication;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.82;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Marketing & Communication;;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.83;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 1 – Services support (RH, Finance, Administration);;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.84;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi 2 – Services support (RH, Finance, Administration);;1;1;Gestion de la FortiAP (pilotée par le FortiGate, firmware et SSID poussés automatiquement).
+Paris;10;10.10.10.91;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable 1 (baie 1, voie A);;1;1;"Coupure à distance des prises ; utilisée par les surveillantes pour éteindre le pare-feu en panne."
+Paris;10;10.10.10.92;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable 2 (baie 1, voie B);;1;1;"Coupure à distance des prises ; utilisée par les surveillantes pour éteindre le pare-feu en panne."
+Paris;10;10.10.10.93;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable 3 (baie 2, voie A);;1;1;"Coupure à distance des prises ; utilisée par les surveillantes pour éteindre le pare-feu en panne."
+Paris;10;10.10.10.94;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable 4 (baie 2, voie B);;1;1;"Coupure à distance des prises ; utilisée par les surveillantes pour éteindre le pare-feu en panne."
+Paris;10;10.10.10.95;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable 5 (baie 3, voie A);;1;1;"Coupure à distance des prises ; utilisée par les surveillantes pour éteindre le pare-feu en panne."
+Paris;10;10.10.10.96;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable 6 (baie 3, voie B);;1;1;"Coupure à distance des prises ; utilisée par les surveillantes pour éteindre le pare-feu en panne."
+Paris;10;10.10.10.97;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur salle serveur voie A (carte réseau);;1;1;Supervision de la batterie et des sondes de température, arrêt propre des serveurs.
+Paris;10;10.10.10.98;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur salle serveur voie B (carte réseau);;1;1;Supervision de la batterie et des sondes de température, arrêt propre des serveurs.
+Paris;10;10.10.10.101;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Développement (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.102;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Exploitation & DevOps (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.103;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Support Utilisateurs (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.104;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Infrastructure & Sécurité (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.105;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Commercial (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.106;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Marketing & Communication (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.107;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur d'étage – Services support (RH, Finance, Administration) (carte réseau);;1;1;Supervision de l'onduleur de la baie d'étage.
+Paris;10;10.10.10.111;255.255.255.0 (/24);IP fixe;Serveurs;FortiManager;fortimanager;1;1;Configuration centralisée de tous les Fortinet.
+Paris;10;10.10.10.112;255.255.255.0 (/24);IP fixe;Serveurs;SMC (Stormshield);smc;1;1;Configuration centralisée des Stormshield.
+Paris;10;10.10.10.113;255.255.255.0 (/24);IP fixe;Serveurs;Devolutions Server;devolutions;1;1;Coffre de mots de passe et connexions d'administration.
+Paris;10;10.10.10.114;255.255.255.0 (/24);IP fixe;Serveurs;Surveillante des pare-feux 1;surveillance-1;1;1;Teste le FortiGate et déclenche la bascule.
+Paris;10;10.10.10.115;255.255.255.0 (/24);IP fixe;Serveurs;Surveillante des pare-feux 2;surveillance-2;1;1;Seconde surveillante (il faut l'accord des deux).
+Paris;10;10.10.10.200 – 10.10.10.254;255.255.255.0 (/24);Plage réservée;Réseau et sécurité;Réserve;;0;55;Évolutions (nouvelle baie, nouveaux équipements).
+Paris;11;10.10.11.11;255.255.255.0 (/24);IP fixe;Serveurs;infra1 – corosync;hyperviseur-infra-1;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;12;10.10.12.11;255.255.255.0 (/24);IP fixe;Serveurs;infra1 – Ceph;hyperviseur-infra-1;1;1;Réplication du stockage Ceph (non routé, 25 GbE).
+Paris;13;10.10.13.11;255.255.255.0 (/24);IP fixe;Serveurs;infra1 – sauvegarde;hyperviseur-infra-1;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.12;255.255.255.0 (/24);IP fixe;Serveurs;infra2 – corosync;hyperviseur-infra-2;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;12;10.10.12.12;255.255.255.0 (/24);IP fixe;Serveurs;infra2 – Ceph;hyperviseur-infra-2;1;1;Réplication du stockage Ceph (non routé, 25 GbE).
+Paris;13;10.10.13.12;255.255.255.0 (/24);IP fixe;Serveurs;infra2 – sauvegarde;hyperviseur-infra-2;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.13;255.255.255.0 (/24);IP fixe;Serveurs;infra3 – corosync;hyperviseur-infra-3;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;12;10.10.12.13;255.255.255.0 (/24);IP fixe;Serveurs;infra3 – Ceph;hyperviseur-infra-3;1;1;Réplication du stockage Ceph (non routé, 25 GbE).
+Paris;13;10.10.13.13;255.255.255.0 (/24);IP fixe;Serveurs;infra3 – sauvegarde;hyperviseur-infra-3;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.14;255.255.255.0 (/24);IP fixe;Serveurs;infra4 – corosync;hyperviseur-infra-4;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;12;10.10.12.14;255.255.255.0 (/24);IP fixe;Serveurs;infra4 – Ceph;hyperviseur-infra-4;1;1;Réplication du stockage Ceph (non routé, 25 GbE).
+Paris;13;10.10.13.14;255.255.255.0 (/24);IP fixe;Serveurs;infra4 – sauvegarde;hyperviseur-infra-4;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.15;255.255.255.0 (/24);IP fixe;Serveurs;vdi1 – corosync;hyperviseur-vdi-1;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;13;10.10.13.15;255.255.255.0 (/24);IP fixe;Serveurs;vdi1 – sauvegarde;hyperviseur-vdi-1;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.16;255.255.255.0 (/24);IP fixe;Serveurs;vdi2 – corosync;hyperviseur-vdi-2;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;13;10.10.13.16;255.255.255.0 (/24);IP fixe;Serveurs;vdi2 – sauvegarde;hyperviseur-vdi-2;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.17;255.255.255.0 (/24);IP fixe;Serveurs;vdi3 – corosync;hyperviseur-vdi-3;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;13;10.10.13.17;255.255.255.0 (/24);IP fixe;Serveurs;vdi3 – sauvegarde;hyperviseur-vdi-3;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;11;10.10.11.18;255.255.255.0 (/24);IP fixe;Serveurs;vdi4 – corosync;hyperviseur-vdi-4;1;1;Dialogue du cluster Proxmox (non routé).
+Paris;13;10.10.13.18;255.255.255.0 (/24);IP fixe;Serveurs;vdi4 – sauvegarde;hyperviseur-vdi-4;1;1;Envoie les sauvegardes aux PBS sans passer par le pare-feu.
+Paris;13;10.10.13.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;FortiGate 600F;fortigate-paris-1;1;1;Passerelle (copie des PBS vers l'Object Storage d'OVH).
+Paris;13;10.10.13.19;255.255.255.0 (/24);IP fixe;Serveurs;Proxmox Backup Server 1;pbs-1;1;1;Reçoit les sauvegardes toutes les 30 min.
+Paris;13;10.10.13.20;255.255.255.0 (/24);IP fixe;Serveurs;Proxmox Backup Server 2;pbs-2;1;1;Reçoit les sauvegardes toutes les 30 min.
+Paris;20;10.10.20.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;20;10.10.20.11;255.255.255.0 (/24);IP fixe;Serveurs;DC + DNS;dc-dns;1;1;Contrôleur de domaine et DNS interne.
+Paris;20;10.10.20.12;255.255.255.0 (/24);IP fixe;Serveurs;NPS 1 (RADIUS);nps-1;1;1;Authentification Wi-Fi 802.1X et VPN.
+Paris;20;10.10.20.13;255.255.255.0 (/24);IP fixe;Serveurs;AD CS émettrice 1;adcs-1;1;1;Délivre les certificats des postes et utilisateurs.
+Paris;21;10.10.21.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;21;10.10.21.10;255.255.255.0 (/24);Adresse virtuelle;Serveurs;OpenUDS – adresse virtuelle;;1;1;Adresse unique du portail VDI, portée par openuds-1 ou openuds-2 (keepalived).
+Paris;21;10.10.21.11;255.255.255.0 (/24);IP fixe;Serveurs;Serveur de fichiers 1;fs1;1;1;Partages DFS.
+Paris;21;10.10.21.12;255.255.255.0 (/24);IP fixe;Serveurs;GitLab CE;gitlab;1;1;Code et CI/CD.
+Paris;21;10.10.21.13;255.255.255.0 (/24);IP fixe;Serveurs;Serveur MDM;mdm;1;1;Gestion des iPhone.
+Paris;21;10.10.21.14;255.255.255.0 (/24);IP fixe;Serveurs;GLPI;glpi;1;1;Tickets et parc.
+Paris;21;10.10.21.15;255.255.255.0 (/24);IP fixe;Serveurs;FortiClient EMS;ems;1;1;Zero Trust des postes.
+Paris;21;10.10.21.16;255.255.255.0 (/24);IP fixe;Serveurs;WAPT;wapt;1;1;Déploiement des logiciels.
+Paris;21;10.10.21.17;255.255.255.0 (/24);IP fixe;Serveurs;OpenUDS 1;openuds-1;1;1;Broker VDI.
+Paris;21;10.10.21.18;255.255.255.0 (/24);IP fixe;Serveurs;OpenUDS 2;openuds-2;1;1;Broker VDI.
+Paris;21;10.10.21.19;255.255.255.0 (/24);IP fixe;Serveurs;Serveur d'impression;impression;1;1;"Files d'impression ; seul à parler aux imprimantes."
+Paris;21;10.10.21.20;255.255.255.0 (/24);IP fixe;Serveurs;grommunio;grommunio;1;1;Messagerie.
+Paris;21;10.10.21.21;255.255.255.0 (/24);IP fixe;Serveurs;grommunio Files + Office;grommunio-files;1;1;GED et édition en ligne.
+Paris;21;10.10.21.22;255.255.255.0 (/24);IP fixe;Serveurs;FreePBX;freepbx;1;1;Téléphonie (trunks SIP, standards, numéros directs des mobiles).
+Paris;21;10.10.21.23;255.255.255.0 (/24);IP fixe;Serveurs;PowerDNS primaire caché;pdns-primaire;1;1;Zones DNS publiques (jamais exposé).
+Paris;21;10.10.21.200 – 10.10.21.254;255.255.255.0 (/24);Plage réservée;Serveurs;Réserve;;0;55;Adresses des machines recréées en bascule et futurs serveurs.
+Paris;22;10.10.22.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;22;10.10.22.11;255.255.255.0 (/24);IP fixe;Serveurs;K3s commun – nœud 1;k8s-commun-vm1;1;1;Nœud du cluster des services communs.
+Paris;22;10.10.22.12;255.255.255.0 (/24);IP fixe;Serveurs;K3s commun – nœud 2;k8s-commun-vm2;1;1;
+Paris;22;10.10.22.13;255.255.255.0 (/24);IP fixe;Serveurs;K3s commun – nœud 3;k8s-commun-vm3;1;1;
+Paris;22;10.10.22.14;255.255.255.0 (/24);IP fixe;Serveurs;K3s outils (AWX, RustDesk, Runner);k8s-paris;1;1;Nœud K3s des outils d'exploitation.
+Paris;22;10.10.22.20;255.255.255.0 (/24);Adresse virtuelle;Serveurs;API du K3s commun – adresse virtuelle;k8s-commun;1;1;Point d'entrée unique pour piloter le cluster (kube-vip).
+Paris;22;10.10.22.21;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Keycloak;keycloak;1;1;Adresse du service Keycloak (load balancer du cluster) : identique en bascule chez OVH.
+Paris;22;10.10.22.22;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Rocket.Chat;rocketchat;1;1;Adresse du service Rocket.Chat.
+Paris;22;10.10.22.23;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Jitsi Meet;jitsi;1;1;Adresse du service Jitsi (dont UDP 10000 pour la vidéo).
+Paris;23;10.10.23.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;23;10.10.23.10;255.255.255.0 (/24);Adresse virtuelle;Serveurs;PostgreSQL – adresse virtuelle;db-postgres;1;1;Suit toujours le serveur principal choisi par Patroni (vip-manager) : les applications ne changent jamais d'adresse.
+Paris;23;10.10.23.11;255.255.255.0 (/24);IP fixe;Serveurs;Serveur PostgreSQL;db-postgres;1;1;Base de données principale.
+Paris;23;10.10.23.12;255.255.255.0 (/24);IP fixe;Serveurs;Serveur MariaDB;db-mariadb;1;1;Base de GLPI.
+Paris;23;10.10.23.13;255.255.255.0 (/24);IP fixe;Serveurs;Témoin etcd 1;etcd-1;1;1;Vote de Patroni.
+Paris;23;10.10.23.14;255.255.255.0 (/24);IP fixe;Serveurs;Témoin etcd 2;etcd-2;1;1;Vote de Patroni.
+Paris;24;10.10.24.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;24;10.10.24.10;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Managers Wazuh – adresse virtuelle;wazuh-paris;1;1;"Adresse donnée aux agents ; portée par le manager actif (keepalived)."
+Paris;24;10.10.24.11;255.255.255.0 (/24);IP fixe;Serveurs;Wazuh manager 1;wazuh-manager-1;1;1;
+Paris;24;10.10.24.12;255.255.255.0 (/24);IP fixe;Serveurs;Wazuh manager 2;wazuh-manager-2;1;1;
+Paris;24;10.10.24.13;255.255.255.0 (/24);IP fixe;Serveurs;Wazuh indexer 1;wazuh-indexer-1;1;1;
+Paris;24;10.10.24.14;255.255.255.0 (/24);IP fixe;Serveurs;Wazuh indexer 2;wazuh-indexer-2;1;1;
+Paris;24;10.10.24.15;255.255.255.0 (/24);IP fixe;Serveurs;Wazuh indexer 3;wazuh-indexer-3;1;1;
+Paris;24;10.10.24.16;255.255.255.0 (/24);IP fixe;Serveurs;Tableau de bord Wazuh;wazuh-dashboard;1;1;
+Paris;25;10.10.25.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;25;10.10.25.11;255.255.255.0 (/24);IP fixe;Serveurs;Application comptable;comptable;1;1;"Réseau dédié ; même adresse chez OVH en cas de bascule."
+Paris;26;10.10.26.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;26;10.10.26.11;255.255.255.0 (/24);IP fixe;Serveurs;Application de trésorerie;tresorerie;1;1;"Réseau dédié ; même adresse chez OVH en cas de bascule."
+Paris;30;10.10.30.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;30;10.10.30.10;255.255.255.0 (/24);Adresse virtuelle;Serveurs;WAF – adresse virtuelle;;1;1;Adresse vers laquelle le pare-feu redirige les adresses publiques (keepalived entre les 2 WAF).
+Paris;30;10.10.30.11;255.255.255.0 (/24);IP fixe;Serveurs;WAF 1 (BunkerWeb);waf-paris-1;1;1;
+Paris;30;10.10.30.12;255.255.255.0 (/24);IP fixe;Serveurs;WAF 2 (BunkerWeb);waf-paris-2;1;1;
+Paris;30;10.10.30.20;255.255.255.0 (/24);IP fixe;Serveurs;PowerDNS secondaire (DMZ);pdns-dmz;1;1;DNS public.
+Paris;40;10.10.40.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;40;10.10.40.11;255.255.255.0 (/24);IP fixe;Serveurs;K3s DEV;k3s-dev;1;1;Nœud K3s de l'environnement.
+Paris;40;10.10.40.20 – 10.10.40.29;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Services exposés de K3s DEV;;0;10;Adresses des applications testées (load balancer du K3s).
+Paris;41;10.10.41.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;41;10.10.41.11;255.255.255.0 (/24);IP fixe;Serveurs;K3s TEST;k3s-test;1;1;Nœud K3s de l'environnement.
+Paris;41;10.10.41.20 – 10.10.41.29;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Services exposés de K3s TEST;;0;10;Adresses des applications testées (load balancer du K3s).
+Paris;42;10.10.42.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;42;10.10.42.11;255.255.255.0 (/24);IP fixe;Serveurs;K3s PRE-PROD;k3s-preprod;1;1;Nœud K3s de l'environnement.
+Paris;42;10.10.42.20 – 10.10.42.29;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Services exposés de K3s PRE-PROD;;0;10;Adresses des applications testées (load balancer du K3s).
+Paris;43;10.10.43.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Paris;43;10.10.43.11;255.255.255.0 (/24);IP fixe;Serveurs;Runner GitLab dev 1;gitlab-runner-dev-1;1;1;
+Paris;43;10.10.43.12;255.255.255.0 (/24);IP fixe;Serveurs;Runner GitLab dev 2;gitlab-runner-dev-2;1;1;
+Paris;43;10.10.43.13;255.255.255.0 (/24);IP fixe;Serveurs;SonarQube;sonarqube;1;1;
+Paris;43;10.10.43.14;255.255.255.0 (/24);IP fixe;Serveurs;Injecteurs de charge;injecteurs;1;1;
+Paris;43;10.10.43.100 – 10.10.43.199;255.255.255.0 (/24);Plage DHCP;Serveurs;VM à la demande;reserve-dev;20;100;Adresses données automatiquement aux VM créées par les développeurs.
+Paris;44;10.10.44.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle.
+Paris;44;10.10.44.10;255.255.255.0 (/24);IP d'administration;Serveurs;Proxmox du serveur de développement;serveur-dev;1;1;Interface web et SSH du serveur dev.
+Paris;100;10.10.100.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Développement.
+Paris;100;10.10.100.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Développement;;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;100;10.10.100.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Développement;;1;1;Idem, seconde marque.
+Paris;100;10.10.100.50 – 10.10.100.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Développement;;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;101;10.10.101.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Exploitation & DevOps.
+Paris;101;10.10.101.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Exploitation & DevOps;;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;101;10.10.101.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Exploitation & DevOps;;1;1;Idem, seconde marque.
+Paris;101;10.10.101.50 – 10.10.101.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Exploitation & DevOps;;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;102;10.10.102.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Support Utilisateurs.
+Paris;102;10.10.102.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Support Utilisateurs;;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;102;10.10.102.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Support Utilisateurs;;1;1;Idem, seconde marque.
+Paris;102;10.10.102.50 – 10.10.102.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Support Utilisateurs;;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;103;10.10.103.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Infrastructure & Sécurité.
+Paris;103;10.10.103.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Infrastructure & Sécurité;;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;103;10.10.103.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Infrastructure & Sécurité;;1;1;Idem, seconde marque.
+Paris;103;10.10.103.50 – 10.10.103.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Infrastructure & Sécurité;;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;104;10.10.104.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Commercial.
+Paris;104;10.10.104.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Commercial;;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;104;10.10.104.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Commercial;;1;1;Idem, seconde marque.
+Paris;104;10.10.104.50 – 10.10.104.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Commercial;;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;105;10.10.105.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Marketing & Communication.
+Paris;105;10.10.105.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Marketing & Communication;;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;105;10.10.105.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Marketing & Communication;;1;1;Idem, seconde marque.
+Paris;105;10.10.105.50 – 10.10.105.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Marketing & Communication;;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;106;10.10.106.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP du VLAN Services support (RH, Finance, Administration).
+Paris;106;10.10.106.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Services support (RH, Finance, Administration);;1;1;"Adresse toujours identique : le serveur d'impression envoie les travaux ; les admins ouvrent sa page web depuis le VLAN 10 ou leur VDI."
+Paris;106;10.10.106.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Services support (RH, Finance, Administration);;1;1;Idem, seconde marque.
+Paris;106;10.10.106.50 – 10.10.106.250;255.255.255.0 (/24);Plage DHCP;Postes;Portables – Services support (RH, Finance, Administration);;76;201;Portable branché sur sa station d'accueil (filaire) et en Wi-Fi Corp (le NPS le place ici selon son groupe AD) : jusqu'à 2 adresses par portable.
+Paris;110;10.10.110.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;110;10.10.110.20 – 10.10.110.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Développement;postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;111;10.10.111.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;111;10.10.111.20 – 10.10.111.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Exploitation & DevOps;postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;112;10.10.112.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;112;10.10.112.20 – 10.10.112.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Support Utilisateurs;postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;113;10.10.113.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;113;10.10.113.20 – 10.10.113.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Infrastructure & Sécurité;postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;114;10.10.114.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;114;10.10.114.20 – 10.10.114.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Commercial;postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;115;10.10.115.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;115;10.10.115.20 – 10.10.115.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Marketing & Communication;postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;116;10.10.116.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et serveur DHCP des sessions VDI.
+Paris;116;10.10.116.20 – 10.10.116.250;255.255.255.0 (/24);Plage DHCP;Sessions VDI;Sessions VDI – Services support (RH, Finance, Administration);postes-vdi-1;43;231;Bureaux virtuels Windows 11 du service (pool OpenUDS), y compris Genève et télétravail.
+Paris;150;10.10.154.1;255.255.254.0 (/23);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle du Wi-Fi BYOD.
+Paris;150;10.10.154.10 – 10.10.155.250;255.255.254.0 (/23);Plage DHCP;Wi-Fi;Wi-Fi BYOD (appareils personnels);;500;497;Appareils personnels enregistrés (liste blanche MAC), Internet seulement. /23 : jusqu'à 2 appareils par employé.
+Paris;151;10.10.151.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle du Wi-Fi Invités.
+Paris;151;10.10.151.10 – 10.10.151.250;255.255.255.0 (/24);Plage DHCP;Wi-Fi;Wi-Fi Invités;;80;241;Visiteurs via portail captif, Internet seulement, bail d'1 heure pour libérer vite les adresses.
+Paris;152;10.10.152.1;255.255.254.0 (/23);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle de la téléphonie (priorité voix).
+Paris;152;10.10.152.11;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Développement;;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.12;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Exploitation & DevOps;;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.13;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Support Utilisateurs;;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.14;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Infrastructure & Sécurité;;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.15;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Commercial;;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.16;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Marketing & Communication;;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.17;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – Services support (RH, Finance, Administration);;1;1;"Yealink T58W Pro ; adresse fixe pour l'administrer et le retrouver dans FreePBX."
+Paris;152;10.10.152.18;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – accueil Paris;;1;1;Standard général.
+Paris;152;10.10.152.19;255.255.254.0 (/23);Réservation DHCP;Téléphones;Téléphone de standard – réserve;;1;1;Poste de remplacement prêt à brancher.
+Paris;152;10.10.152.50 – 10.10.153.250;255.255.254.0 (/23);Plage DHCP;Téléphones;iPhones en Wi-Fi VoIP;;263;457;SSID VoIP (PPSK) : l'application SIP fait sonner le numéro direct de l'employé. /23 car 263 iPhones dépassent un /24.
+Paris;—;10.10.160.0 – 10.10.161.255;255.255.254.0 (/23);Pool VPN;Postes;Télétravail (FortiClient ZTNA/VPN);;263;510;"Adresse donnée au portable quand il se connecte depuis l'extérieur ; filtrée comme un poste du bureau."
+Paris;—;bloc /29 opérateur 1;255.255.255.248 (/29);Adresse publique;Interconnexions;Accès Internet 1;;5;5;8 adresses publiques (5 utilisables) : sortie Internet et services publiés (WAF, DNS, VPN).
+Paris;—;bloc /29 opérateur 2;255.255.255.248 (/29);Adresse publique;Interconnexions;Accès Internet 2;;5;5;Mêmes usages sur le second opérateur (le DNS publie les deux).
+Genève;3;10.10.3.0/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Lien dédié Genève ↔ Paris;;2;2;.2 = pare-feu de Genève.
+Genève;10;10.20.10.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;FortiGate 70G (repris par le Stormshield en bascule);fortigate-geneve;1;1;Passerelle du VLAN d'administration.
+Genève;10;10.20.10.2;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;FortiGate 70G – port de gestion;fortigate-geneve;1;1;Administration par FortiManager depuis Paris.
+Genève;10;10.20.10.3;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Stormshield SN-S-320 – port de gestion;stormshield-geneve;1;1;Toujours joignable par SMC et AWX.
+Genève;10;10.20.10.12;255.255.255.0 (/24);IP fixe;Serveurs;Mini-PC surveillant 1;surveillance-geneve;1;1;Teste le FortiGate de Genève.
+Genève;10;10.20.10.13;255.255.255.0 (/24);IP fixe;Serveurs;Mini-PC surveillant 2;surveillance-geneve;1;1;Second surveillant.
+Genève;10;10.20.10.31;255.255.255.0 (/24);IP d'administration;Serveurs;XClarity Controller du RODC;rodc;1;1;Console à distance du serveur.
+Genève;10;10.20.10.51;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch Genève (FortiSwitch 124F);;1;1;Gestion du switch (FortiLink).
+Genève;10;10.20.10.55;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Switch côté opérateurs Genève;;1;1;Gestion en SSH.
+Genève;10;10.20.10.71;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi Genève 1;;1;1;Gestion de la FortiAP.
+Genève;10;10.20.10.72;255.255.255.0 (/24);IP d'administration;Réseau et sécurité;Borne Wi-Fi Genève 2;;1;1;Gestion de la FortiAP.
+Genève;10;10.20.10.91;255.255.255.0 (/24);IP d'administration;Énergie;PDU commutable Genève;;1;1;Coupure du pare-feu en panne par les surveillants.
+Genève;10;10.20.10.97;255.255.255.0 (/24);IP d'administration;Énergie;Onduleur Genève (carte réseau);;1;1;Supervision et arrêt propre.
+Genève;20;10.20.20.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+Genève;20;10.20.20.11;255.255.255.0 (/24);IP fixe;Serveurs;RODC;rodc;1;1;Ouverture de session et DNS même si Paris est injoignable.
+Genève;100;10.20.100.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle et DHCP des utilisateurs de Genève.
+Genève;100;10.20.100.10;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante HP – Genève;;1;1;Adresse fixe pour le serveur d'impression et l'administration.
+Genève;100;10.20.100.11;255.255.255.0 (/24);Réservation DHCP;Imprimantes;Imprimante Lexmark – Genève;;1;1;Idem, seconde marque.
+Genève;100;10.20.100.50 – 10.20.100.250;255.255.255.0 (/24);Plage DHCP;Postes;Clients légers et Wi-Fi Corp;;24;201;Clients légers (sessions VDI à Paris) et appareils de l'entreprise en Wi-Fi.
+Genève;150;10.20.150.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle.
+Genève;150;10.20.150.10 – 10.20.150.250;255.255.255.0 (/24);Plage DHCP;Wi-Fi;Wi-Fi BYOD Genève;;44;241;Appareils personnels enregistrés, Internet seulement.
+Genève;151;10.20.151.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle.
+Genève;151;10.20.151.10 – 10.20.151.250;255.255.255.0 (/24);Plage DHCP;Wi-Fi;Wi-Fi Invités Genève;;20;241;Portail captif, bail d'1 heure.
+Genève;152;10.20.152.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif;;1;1;Passerelle (priorité voix).
+Genève;152;10.20.152.11;255.255.255.0 (/24);Réservation DHCP;Téléphones;Téléphone de standard – Genève;;1;1;Standard de la filiale.
+Genève;152;10.20.152.50 – 10.20.152.250;255.255.255.0 (/24);Plage DHCP;Téléphones;iPhones en Wi-Fi VoIP – Genève;;24;201;Numéros suisses sur les mobiles via l'application SIP.
+Genève;—;adresse publique fixe;255.255.255.255 (/32);Adresse publique;Interconnexions;Accès Internet Genève;;1;1;Sortie Internet de secours et tunnels IPsec vers Paris et OVH.
+OVH Site 1;2;10.30.2.0/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Lien OVHcloud Connect A (côté OVH);;2;2;.1 = routeur OVHcloud Connect, .2 = FortiGate-VM (Stormshield EVA en bascule).
+OVH Site 1;2;10.30.2.4/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Lien OVHcloud Connect B (côté OVH);;2;2;.5 = routeur OVHcloud Connect, .6 = FortiGate-VM (Stormshield EVA en bascule).
+OVH Site 1;20;10.30.20.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+OVH Site 1;20;10.30.20.2;255.255.255.0 (/24);IP d'administration;Serveurs;FortiGate-VM – interface de gestion;fortigate-vm-1;1;1;Administration par FortiManager.
+OVH Site 1;20;10.30.20.3;255.255.255.0 (/24);IP d'administration;Serveurs;Stormshield EVA – interface de gestion;stormshield-ovh;1;1;Toujours joignable par SMC et AWX.
+OVH Site 1;20;10.30.20.11;255.255.255.0 (/24);IP fixe;Serveurs;SDC + DNS;sdc;1;1;Second contrôleur de domaine.
+OVH Site 1;20;10.30.20.12;255.255.255.0 (/24);IP fixe;Serveurs;Bastion DevOps;bastion;1;1;Point d'entrée des administrateurs chez OVH.
+OVH Site 1;20;10.30.20.13;255.255.255.0 (/24);IP fixe;Serveurs;Serveur de fichiers 2;fs2;1;1;Réplique DFS-R.
+OVH Site 1;20;10.30.20.14;255.255.255.0 (/24);IP fixe;Serveurs;grommunio (réplique);grommunio-ovh;1;1;
+OVH Site 1;20;10.30.20.15;255.255.255.0 (/24);IP fixe;Serveurs;grommunio Files (réplique);grommunio-files-ovh;1;1;
+OVH Site 1;20;10.30.20.16;255.255.255.0 (/24);IP fixe;Serveurs;Répliques PostgreSQL + MariaDB + témoin etcd 3;db-ovh;1;1;
+OVH Site 1;20;10.30.20.17;255.255.255.0 (/24);IP fixe;Serveurs;NPS 2;nps-2;1;1;
+OVH Site 1;20;10.30.20.18;255.255.255.0 (/24);IP fixe;Serveurs;AD CS émettrice 2;adcs-2;1;1;
+OVH Site 1;20;10.30.20.19;255.255.255.0 (/24);IP fixe;Serveurs;FreePBX (secours);freepbx-ovh;1;1;Les opérateurs SIP basculent les numéros vers cette adresse.
+OVH Site 1;20;10.30.20.20;255.255.255.0 (/24);IP fixe;Serveurs;Wazuh tout-en-un;wazuh-ovh;1;1;
+OVH Site 1;20;10.30.20.21;255.255.255.0 (/24);IP fixe;Serveurs;Devolutions Server (secours);devolutions-ovh;1;1;
+OVH Site 1;20;10.30.20.22;255.255.255.0 (/24);IP fixe;Serveurs;SMC (secours);smc-ovh;1;1;
+OVH Site 1;20;10.30.20.23;255.255.255.0 (/24);IP fixe;Serveurs;Membre MongoDB;mongodb-ovh;1;1;Rocket.Chat.
+OVH Site 1;20;10.30.20.30;255.255.255.0 (/24);IP fixe;Serveurs;Point d'accès privé Object Storage;object-storage;1;1;Les PBS écrivent dans l'Object Storage sans passer par Internet (Private Endpoint).
+OVH Site 1;30;10.30.30.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu actif du site;;1;1;Passerelle du VLAN.
+OVH Site 1;30;10.30.30.10;255.255.255.0 (/24);Adresse virtuelle;Serveurs;WAF OVH – adresse virtuelle;;1;1;Cible des adresses publiques OVH.
+OVH Site 1;30;10.30.30.11;255.255.255.0 (/24);IP fixe;Serveurs;WAF 1 (OVH);waf-ovh-1;1;1;
+OVH Site 1;30;10.30.30.12;255.255.255.0 (/24);IP fixe;Serveurs;WAF 2 (OVH);waf-ovh-2;1;1;
+OVH Site 1;30;10.30.30.20;255.255.255.0 (/24);IP fixe;Serveurs;PowerDNS secondaire (OVH);pdns-ovh;1;1;DNS public.
+OVH Site 1;40;10.30.40.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu virtuel / routeur OVH;;1;1;Passerelle.
+OVH Site 1;40;10.30.40.5;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Load Balancer managé – Site corporate;k8s-siteweb-ovh;1;1;Adresse privée du Load Balancer d'OVH devant les nœuds.
+OVH Site 1;40;10.30.40.10 – 10.30.40.250;255.255.255.0 (/24);Plage DHCP;Serveurs;Nœuds Kubernetes – Site corporate;k8s-siteweb-ovh;6;241;Adresses données par OpenStack aux nœuds créés et supprimés automatiquement.
+OVH Site 1;50;10.30.50.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Pare-feu virtuel / routeur OVH;;1;1;Passerelle.
+OVH Site 1;50;10.30.50.5;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Load Balancer managé – Plateforme SaaS (HDS);saas-ovh1;1;1;Adresse privée du Load Balancer d'OVH devant les nœuds.
+OVH Site 1;50;10.30.50.10 – 10.30.50.250;255.255.255.0 (/24);Plage DHCP;Serveurs;Nœuds Kubernetes – Plateforme SaaS (HDS);saas-ovh1;6;241;Adresses données par OpenStack aux nœuds créés et supprimés automatiquement.
+OVH Site 1;10;10.10.10.0/24;255.255.255.0 (/24);IP fixe (bascule);Serveurs;Machines recréées (FortiManager…);;0;0;Mêmes adresses qu'à Paris (ex. FortiManager 10.10.10.111) : rien à reconfigurer. Existe seulement si Paris est entièrement perdu.
+OVH Site 1;21;10.10.21.0/24;255.255.255.0 (/24);IP fixe (bascule);Serveurs;Machines recréées (GitLab, GLPI, WAPT, MDM, EMS, impression);;0;0;Mêmes adresses qu'à Paris.
+OVH Site 1;22;10.10.22.100 – 10.10.22.150;255.255.255.0 (/24);Plage DHCP;Serveurs;Nœuds du Kubernetes managé de secours;k8s-commun-ovh;3;51;"Plage à part des nœuds de Paris ; Keycloak, Rocket.Chat et Jitsi reprennent leurs adresses 10.10.22.21 à .23."
+OVH Site 1;25;10.10.25.11;255.255.255.0 (/24);IP fixe (bascule);Serveurs;Application comptable (secours);comptable-ovh;1;1;Même adresse qu'à Paris : les postes la retrouvent sans changement.
+OVH Site 1;26;10.10.26.11;255.255.255.0 (/24);IP fixe (bascule);Serveurs;Application de trésorerie (secours);tresorerie-ovh;1;1;Même adresse qu'à Paris : les postes la retrouvent sans changement.
+OVH Site 1;—;adresses IPv4 publiques OVH;255.255.255.255 (/32);Adresse publique;Interconnexions;Adresses publiques OVH;;12;12;Services publiés chez OVH (WAF, DNS, VPN de secours, Load Balancers).
+OVH Site 2;20;10.40.20.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Routeur OVH (pas de pare-feu);;1;1;Passerelle de la région 2.
+OVH Site 2;40;10.40.40.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Routeur OVH;;1;1;Passerelle.
+OVH Site 2;40;10.40.40.5;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Load Balancer managé – Site corporate (secours);k8s-siteweb-ovh2;1;1;Adresse privée du Load Balancer.
+OVH Site 2;40;10.40.40.10 – 10.40.40.250;255.255.255.0 (/24);Plage DHCP;Serveurs;Nœuds Kubernetes – Site corporate (secours);k8s-siteweb-ovh2;4;241;Nœuds créés par OpenStack.
+OVH Site 2;50;10.40.50.1;255.255.255.0 (/24);Passerelle;Réseau et sécurité;Routeur OVH;;1;1;Passerelle.
+OVH Site 2;50;10.40.50.5;255.255.255.0 (/24);Adresse virtuelle;Serveurs;Load Balancer managé – Plateforme SaaS (secours);saas-ovh2;1;1;Adresse privée du Load Balancer.
+OVH Site 2;50;10.40.50.10 – 10.40.50.250;255.255.255.0 (/24);Plage DHCP;Serveurs;Nœuds Kubernetes – Plateforme SaaS (secours);saas-ovh2;4;241;Nœuds créés par OpenStack.
+Interconnexions;—;10.255.0.0/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Tunnel IPsec Paris ↔ Genève (secours du lien dédié, par Internet);;2;2;.1 = Paris, .2 = Genève. Adresses des deux bouts du tunnel, utilisées par le SD-WAN.
+Interconnexions;—;10.255.0.4/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Tunnel IPsec Paris ↔ OVH (secours des 2 liens Cloud Connect);;2;2;.5 = Paris, .6 = OVH. Adresses des deux bouts du tunnel, utilisées par le SD-WAN.
+Interconnexions;—;10.255.0.8/30;255.255.255.252 (/30);Lien point à point;Interconnexions;Tunnel IPsec Genève ↔ OVH;;2;2;.9 = Genève, .10 = OVH. Adresses des deux bouts du tunnel, utilisées par le SD-WAN.
+Interconnexions;—;10.255.255.1;255.255.255.255 (/32);IP fixe;Interconnexions;Adresse de contrôle SD-WAN – Paris;;1;1;Adresse toujours joignable du pare-feu (loopback) : le SD-WAN la teste pour choisir le meilleur lien.
+Interconnexions;—;10.255.255.2;255.255.255.255 (/32);IP fixe;Interconnexions;Adresse de contrôle SD-WAN – Genève;;1;1;Adresse toujours joignable du pare-feu (loopback) : le SD-WAN la teste pour choisir le meilleur lien.
+Interconnexions;—;10.255.255.3;255.255.255.255 (/32);IP fixe;Interconnexions;Adresse de contrôle SD-WAN – OVH;;1;1;Adresse toujours joignable du pare-feu (loopback) : le SD-WAN la teste pour choisir le meilleur lien.

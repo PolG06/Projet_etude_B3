@@ -2,13 +2,15 @@
 
 Arborescence de l'infrastructure d'Althea Systems, classée **par site** (Paris, Genève, OVH Site 1, OVH Site 2). Chaque machine a sa fiche : ce qu'elle fait, la technologie choisie, ses ressources et leur justification, et où elle est redondée.
 
-La page a cinq onglets :
+La page a sept onglets :
 
 - **Inventaire** : les serveurs par site, avec leur fiche.
 - **Schéma** : le schéma d'architecture dessiné dans draw.io.
 - **Postes clients** : les logiciels **ajoutés** par Althea sur les postes d'accès (portables de Paris, clients légers de Genève) et dans les sessions VDI, avec pour chacun à quoi il sert, comment il est installé, configuré et mis à jour. Deux rubriques à part : les **applications web** (tout ce qui s'utilise par le navigateur, pour les utilisateurs et pour les équipes techniques, avec où y accéder), et ce qui est **retiré de Windows** dans le modèle VDI, avec la raison.
 - **Serveurs physiques** : les machines physiques de chaque site (Paris, Genève…) avec leurs ressources, leurs disques, leur réseau, le cluster dont elles font partie et un commentaire sur ce qu'elles font. La fiche liste aussi ce qui tourne dessus, d'après `infra.csv`.
 - **Réseau** : le schéma réseau (pare-feu, switches de cœur, un switch, une borne Wi-Fi et une imprimante par service, Genève, OVH), le **plan d'adressage** de chaque site (VLAN, réseau, passerelle, DHCP, usage, et les machines de chaque VLAN d'après `infra.csv`), et la liste des **équipements réseau**.
+- **Adressage IP** : le plan d'adressage complet. Un tableau donne l'adresse de chaque serveur (Paris, Genève et OVH), de chaque pare-feu, switch, borne Wi-Fi, PDU, onduleur, imprimante et téléphone de standard, avec son adresse d'administration à distance, ainsi que les plages automatiques (DHCP) des portables, clients légers, sessions VDI, iPhones et réseaux Wi-Fi. Pour chaque ligne : adresse ou plage, masque, VLAN, type, équipement, nombre prévu et capacité, usage. En dessous : le tableau des VLAN (réseau, masque, nombre d'adresses, passerelle, plage DHCP, usage) et l'explication du découpage.
+- **Équipements et abonnements** : deux tableaux pour préparer le devis. Le premier liste tout le **matériel et les licences achetés une fois** (serveurs, pare-feux, switches, bornes, câbles, baies, onduleurs, téléphones, portables, clients légers, imprimantes…), le second tous les **abonnements** (liens opérateurs, OVHcloud, protections Fortinet et Stormshield, logiciels, forfaits mobiles, trunks SIP…). Pour chaque ligne : quantité, référence, prix unitaire et total, site et emplacement, ce à quoi elle est reliée et à quoi elle sert. Filtres par site et par type, recherche, et totaux (achats, abonnements par an et par mois, coût sur 5 ans).
 
 Le dépôt contient ces fichiers :
 
@@ -22,9 +24,11 @@ Le dépôt contient ces fichiers :
 | `physiques.csv` | **Les serveurs et équipements physiques** : une ligne par machine. |
 | `reseau.csv` | **Les équipements réseau** : switches, bornes Wi-Fi, imprimantes, pare-feu, avec leurs liaisons et leurs VLAN. |
 | `reseau-shema.drawio.svg` | **Le schéma réseau**, modifiable dans draw.io. |
+| `adressage.csv` | **Le plan d'adressage IP** : une ligne par adresse fixe, adresse virtuelle ou plage d'adresses. |
+| `equipements.csv` | **Les achats et les abonnements** : une ligne par article, avec quantité, prix et utilité. |
 | `README.md` | Ce mode d'emploi. |
 
-Chaque onglet a sa propre adresse : `…/#inventaire`, `…/#schema`, `…/#postes`, `…/#physiques`, `…/#reseau`. Pratique pour envoyer directement le schéma à quelqu'un.
+Chaque onglet a sa propre adresse : `…/#inventaire`, `…/#schema`, `…/#postes`, `…/#physiques`, `…/#reseau`, `…/#adressage`, `…/#equipements`. Pratique pour envoyer directement le schéma à quelqu'un.
 
 ## Publier sur GitHub Pages
 
@@ -161,13 +165,55 @@ Une ligne par serveur ou équipement physique. Séparateur point-virgule, UTF-8.
 | `composants` | Ce qu'il faut commander en plus du serveur de base, même format : `Composant — pourquoi il est ajouté · Composant — pourquoi…`. |
 | `commentaire` | Ce que fait la machine. Affiché en tête de fiche et sous le nom dans la liste. |
 
+### Le fichier adressage.csv
+
+Une ligne par adresse fixe, adresse virtuelle, plage DHCP ou réseau point à point. Séparateur point-virgule, UTF-8. Les réseaux eux-mêmes (un par VLAN) restent dans `vlans.csv` : l'onglet Adressage IP calcule leur masque et leur nombre d'adresses. La colonne `dhcp` de `vlans.csv` indique la plage automatique de chaque VLAN.
+
+| Colonne | Contenu |
+|---|---|
+| `site` | `Paris`, `Genève`, `OVH Site 1`, `OVH Site 2` ou `Interconnexions` (tunnels IPsec, adresses de contrôle du SD-WAN). |
+| `vlan` | Numéro du VLAN, ou `—` hors VLAN (VPN, adresses publiques, tunnels). |
+| `adresse` | Une adresse (`10.10.21.12`), une plage (`10.10.100.50 – 10.10.100.250`) ou un petit réseau (`10.10.2.0/30`). |
+| `masque` | Masque du réseau, en clair et en notation courte (`255.255.255.0 (/24)`). |
+| `type` | Passerelle, IP fixe, IP d'administration, Adresse virtuelle, Réservation DHCP, Plage DHCP, Lien point à point, Pool VPN, Adresse publique, Plage réservée, IP fixe (bascule). |
+| `categorie` | Serveurs, Réseau et sécurité, Énergie, Imprimantes, Postes, Sessions VDI, Téléphones, Wi-Fi, Interconnexions. Sert au filtre et au comptage en haut de l'onglet. |
+| `equipement` | Ce qui porte l'adresse. |
+| `inventaire` | `id` de la machine dans `infra.csv` : le nom devient un lien vers sa fiche. |
+| `nombre` | Nombre d'appareils prévus (1 pour une adresse fixe). |
+| `capacite` | Nombre d'adresses disponibles dans la plage. |
+| `usage` | À quoi sert précisément l'adresse. |
+
+La colonne `ip` de `infra.csv` reprend les adresses de chaque machine (plusieurs adresses séparées par ` | `, avec leur rôle : `Administration: 10.10.10.11 | Ceph: 10.10.12.11`).
+
+### Le fichier equipements.csv
+
+Une ligne par article (ou groupe d'articles identiques). Séparateur point-virgule, UTF-8. Prix **hors taxes, en euros** ; les nombres décimaux s'écrivent avec une virgule (ex. `19,99`).
+
+| Colonne | Contenu |
+|---|---|
+| `id` | Identifiant court et unique (ex. `sw-coeur`). |
+| `nature` | `Achat` (payé une fois) ou `Abonnement` (payé chaque mois ou chaque année). Détermine le tableau où la ligne apparaît. |
+| `site` | `Paris`, `Genève`, `OVH Site 1`, `OVH Site 1 et 2`, ou `Commun` pour une licence qui sert à tous les sites. |
+| `emplacement` | Où se trouve l'article (salle serveur, baie d'étage, bureau de chaque utilisateur…). |
+| `type` | Serveur, FortiGate, Stormshield, Switch, Borne Wi-Fi, Câble, Baie, Onduleur / PDU, Imprimante, Téléphone fixe, Téléphone portable, Client léger, Licence, Cloud, Forfait mobile… Sert au filtre « Type ». |
+| `designation` | Nom affiché. |
+| `reference` | Marque, modèle, référence constructeur. |
+| `quantite` | Nombre. |
+| `prix_unitaire` | Prix d'une unité. Pour un abonnement : prix par mois ou par an selon `periodicite`. |
+| `periodicite` | `Unique` pour un achat, `Mensuel` ou `Annuel` pour un abonnement. |
+| `total` | `quantite × prix_unitaire`. Si vous le laissez vide, la page le calcule. |
+| `cout_annuel` | Pour un abonnement : coût sur un an (× 12 si mensuel). Si vous le laissez vide, la page le calcule. |
+| `relie_a` | À quoi l'article est branché ou rattaché. |
+| `utilite` | À quoi il sert. |
+| `source_prix` | `Prix constaté` (prix public ou revendeur relevé en 2026) ou `Estimation` (ordre de grandeur à faire confirmer par un devis), suivi d'une précision. Les estimations sont affichées en orange. |
+
 ### Enregistrer depuis Excel
 
 Choisissez **Fichier > Enregistrer sous > CSV UTF-8 (délimité par des virgules)**. Excel français utilise le point-virgule, la page accepte les deux. Les fichiers enregistrés en CSV « classique » sont aussi lus, mais le format UTF-8 est le plus sûr pour les accents.
 
 ## Voir la page sur son ordinateur
 
-Si vous ouvrez `index.html` par un double-clic, le navigateur interdit à la page de lire les fichiers toute seule. La page vous propose alors de **choisir les fichiers** (`infra.csv`, `vlans.csv`, `postes.csv`, `physiques.csv`, `reseau.csv`, `infra-shema.drawio.svg`, `reseau-shema.drawio.svg`), un par un ou tous ensemble, ou de les glisser sur la page. Elle reconnaît chaque fichier et l'affiche dans le bon onglet. Sur GitHub Pages, tout se charge automatiquement.
+Si vous ouvrez `index.html` par un double-clic, le navigateur interdit à la page de lire les fichiers toute seule. La page vous propose alors de **choisir les fichiers** (`infra.csv`, `vlans.csv`, `postes.csv`, `physiques.csv`, `reseau.csv`, `adressage.csv`, `equipements.csv`, `infra-shema.drawio.svg`, `reseau-shema.drawio.svg`), un par un ou tous ensemble, ou de les glisser sur la page. Elle reconnaît chaque fichier et l'affiche dans le bon onglet. Sur GitHub Pages, tout se charge automatiquement.
 
 Autre solution en local : dans le dossier, lancez `python -m http.server`, puis ouvrez `http://localhost:8000`.
 
