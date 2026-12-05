@@ -59,7 +59,7 @@ Ouvrez `infra.csv` dans Excel, LibreOffice Calc, ou directement dans l'éditeur 
 
 Une ligne par VLAN et par site : `site`, `vlan` (numéro), `nom`, `reseau` (ex. `10.10.30.0/24`), `passerelle`, `dhcp`, `usage`. Un clic sur un site affiche la liste de ses VLAN.
 
-**Plan d'adressage (10.0.0.0/8)** : un site = un /16, un VLAN = un /24 dont le troisième octet est le numéro du VLAN, passerelle en `.1` sur le FortiGate du site.
+**Plan d'adressage (10.0.0.0/8)** : un site = un /16, un VLAN = un /24 dont le troisième octet est le numéro du VLAN, passerelle en `.1` sur le pare-feu actif du site (le FortiGate ; le Stormshield de secours s'il tombe). Exception : le VLAN 2 « Transit Cloud Connect » est découpé en petits réseaux point à point (/30) vers les liens OVHcloud Connect.
 
 | Site | Plage | Exemples |
 |---|---|---|

@@ -1,12 +1,13 @@
 ﻿site;vlan;nom;reseau;passerelle;dhcp;usage
-Paris;10;Administration;10.10.10.0/24;10.10.10.1;non;Interfaces de gestion : hyperviseurs Proxmox, XClarity, PBS, FortiSwitch, FortiAP, FortiManager, Devolutions. Accessible seulement aux administrateurs.
+Paris;2;Transit Cloud Connect;10.10.2.0/24;liens /30 (BGP);non;Petits réseaux point à point entre les pare-feux de Paris et les 2 liens OVHcloud Connect (routes échangées en BGP).
+Paris;10;Administration;10.10.10.0/24;10.10.10.1;non;Interfaces de gestion : hyperviseurs Proxmox, XClarity, PBS, FortiSwitch, FortiAP, FortiManager, SMC (Stormshield), surveillantes des pare-feux, PDU, Devolutions. Accessible seulement aux administrateurs.
 Paris;11;Cluster Proxmox (corosync);10.10.11.0/24;;non;Communication du cluster Proxmox, liens 1 GbE dédiés. Non routé.
 Paris;12;Stockage Ceph;10.10.12.0/24;;non;Réplication Ceph entre les 4 hyperviseurs d'infrastructure, 25 GbE. Non routé.
 Paris;13;Sauvegarde;10.10.13.0/24;10.10.13.1;non;Flux de sauvegarde vers les PBS 1 et 2, copie vers l'Object Storage d'OVH.
 Paris;20;Identité;10.10.20.0/24;10.10.20.1;non;Contrôleur de domaine, NPS, AD CS émettrice.
 Paris;21;Serveurs;10.10.21.0/24;10.10.21.1;non;Serveurs de services internes : fichiers, messagerie, GED, WAPT, GLPI, MDM, OpenUDS, téléphonie, impression, GitLab…
 Paris;22;Kubernetes;10.10.22.0/24;10.10.22.1;non;Nœuds des clusters K3s internes (services communs, outils).
-Paris;23;Bases de données;10.10.23.0/24;10.10.23.1;non;Serveurs de bases mutualisés PostgreSQL et MariaDB.
+Paris;23;Bases de données;10.10.23.0/24;10.10.23.1;non;Serveurs de bases mutualisés PostgreSQL et MariaDB, et les 2 témoins etcd de Patroni (sans pare-feu entre eux).
 Paris;24;SOC;10.10.24.0/24;10.10.24.1;non;Cluster Wazuh (managers, indexers, tableau de bord).
 Paris;25;Comptabilité;10.10.25.0/24;10.10.25.1;non;Réseau dédié de l'application comptable (cahier des charges), accès filtré.
 Paris;26;Trésorerie;10.10.26.0/24;10.10.26.1;non;Réseau dédié de l'application de trésorerie (cahier des charges), accès filtré.
@@ -39,7 +40,8 @@ Genève;100;Utilisateurs Genève;10.20.100.0/24;10.20.100.1;oui (FortiGate);Tous
 Genève;150;Wi-Fi BYOD;10.20.150.0/24;10.20.150.1;oui (FortiGate);Appareils personnels, liste blanche MAC.
 Genève;151;Wi-Fi Invités;10.20.151.0/24;10.20.151.1;oui (FortiGate);Portail captif, Internet seulement.
 Genève;152;Téléphonie;10.20.152.0/24;10.20.152.1;oui (FortiGate);iPhones en Wi-Fi VoIP et téléphones IP filaires.
-OVH Site 1;20;Pilot light (toujours allumé);10.30.20.0/24;10.30.20.1;non;Serveurs qui tournent en permanence dans le cloud : SDC, bastion, répliques (fichiers, messagerie, GED, bases, MongoDB), NPS 2, AD CS 2, FreePBX, Wazuh, Devolutions. Ils gardent leurs propres adresses : on les joint par leur nom DNS.
+OVH Site 1;2;Transit Cloud Connect;10.30.2.0/24;liens /30 (BGP);non;Arrivée des 2 liens OVHcloud Connect dans le vRack, devant la FortiGate-VM et le Stormshield EVA.
+OVH Site 1;20;Pilot light (toujours allumé);10.30.20.0/24;10.30.20.1;non;Serveurs qui tournent en permanence dans le cloud : SDC, bastion, répliques (fichiers, messagerie, GED, bases, MongoDB), NPS 2, AD CS 2, FreePBX, Wazuh, Devolutions, SMC (console Stormshield de secours). Ils gardent leurs propres adresses : on les joint par leur nom DNS.
 OVH Site 1;30;DMZ OVH (WAF);10.30.30.0/24;10.30.30.1;non;WAF BunkerWeb d'OVH et DNS public secondaire.
 OVH Site 1;40;Site web;10.30.40.0/24;10.30.40.1;OpenStack;Nœuds du Kubernetes managé du site corporate (principal), derrière le Load Balancer managé.
 OVH Site 1;50;Plateforme SaaS;10.30.50.0/24;10.30.50.1;OpenStack;Production de la plateforme SaaS (Kubernetes managé HDS, bases managées).
@@ -48,6 +50,6 @@ OVH Site 1;21;Serveurs (bascule);10.10.21.0/24;10.10.21.1;non;"Créé seulement 
 OVH Site 1;22;Kubernetes (bascule);10.10.22.0/24;10.10.22.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (Kubernetes managé de secours pour Keycloak, Rocket.Chat et Jitsi, K3s outils) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
 OVH Site 1;25;Comptabilité (bascule);10.10.25.0/24;10.10.25.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (application comptable) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
 OVH Site 1;26;Trésorerie (bascule);10.10.26.0/24;10.10.26.1;non;"Créé seulement lors d'une bascule, avec les mêmes adresses qu'à Paris : les machines recréées ici (application de trésorerie) reprennent l'IP du serveur tombé. Possible uniquement si Paris est entièrement hors service ; les FortiGate de Genève et d'OVH redirigent alors ce réseau vers OVH."
-OVH Site 2;20;Infrastructure;10.40.20.0/24;10.40.20.1;non;FortiGate-VM et administration de la région 2.
+OVH Site 2;20;Infrastructure;10.40.20.0/24;10.40.20.1;non;Administration de la région 2 (pas de pare-feu : Load Balancer managé + règles réseau OVH).
 OVH Site 2;40;Site web (secours);10.40.40.0/24;10.40.40.1;OpenStack;Nœuds du Kubernetes managé du site corporate de secours.
 OVH Site 2;50;Plateforme SaaS (secours);10.40.50.0/24;10.40.50.1;OpenStack;Secours de la plateforme SaaS (répliques des bases et de l'Object Storage).
